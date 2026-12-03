@@ -103,7 +103,6 @@
   if (W.email) workBtn("mailto:" + W.email, "mail", "Email", "email");
   if (W.phone) workBtn("tel:" + W.phone, "phone", "Call", "call");
   if (W.linkedin) workBtn(W.linkedin, "linkedin", "LinkedIn", "linkedin");
-  if (!wa.children.length) wa.remove();
 
   // ---------- Save contact (vCard built from config) ----------
   $("contactBtn").addEventListener("click", function () {
@@ -128,15 +127,6 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   });
 
-  $("shareBtn").addEventListener("click", function () {
-    buzz(); track("share-page");
-    var url = location.href.split("#")[0];
-    if (navigator.share) {
-      navigator.share({ title: S.name, url: url }).catch(function () {});
-    } else {
-      copy(url, "Page link copied");
-    }
-  });
 
   // ---------- Family links ----------
   var fl = $("familyLinks");

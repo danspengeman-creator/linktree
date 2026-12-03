@@ -42,7 +42,7 @@ a { color: inherit; text-decoration: none; }
 .wrap {
   position: relative; z-index: 1;
   max-width: 480px; margin: 0 auto;
-  padding: max(44px, env(safe-area-inset-top)) 16px calc(120px + var(--safe-b));
+  padding: max(44px, env(safe-area-inset-top)) 16px calc(40px + var(--safe-b));
 }
 
 /* ---------- Reveal animation ---------- */
@@ -90,8 +90,8 @@ h2 { margin: 0 0 12px; display: flex; align-items: center; gap: 12px; font: 700 
 h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--stroke), transparent); }
 
 /* ---------- Pressable ---------- */
-.link, .work-card, .kid, .social, .glass-btn, .dock button { transition: transform .18s cubic-bezier(.2, .8, .2, 1), background .2s ease, border-color .2s ease; }
-.link:active, .work-card:active, .social:active, .glass-btn:active, .dock button:active, .kid-main:active { transform: scale(.965); }
+.link, .work-card, .kid, .social, .glass-btn { transition: transform .18s cubic-bezier(.2, .8, .2, 1), background .2s ease, border-color .2s ease; }
+.link:active, .work-card:active, .social:active, .glass-btn:active, .kid-main:active { transform: scale(.965); }
 
 /* ---------- Work ---------- */
 .work-card {
@@ -117,7 +117,7 @@ h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg
 .work-cta svg { width: 16px; height: 16px; stroke-width: 2.2; }
 .work-actions { display: flex; gap: 8px; margin-top: 10px; }
 .glass-btn {
-  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  flex: 1; font: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 48px; border-radius: 16px; font-weight: 600; font-size: 15px;
   background: var(--glass); border: 1px solid var(--stroke);
   backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
@@ -198,26 +198,9 @@ h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg
 /* ---------- Footer ---------- */
 .foot { margin-top: 40px; text-align: center; color: #6c7389; font-size: 13px; }
 
-/* ---------- Floating dock (thumb-reachable actions) ---------- */
-.dock {
-  position: fixed; z-index: 5; left: 50%; transform: translateX(-50%);
-  bottom: calc(14px + var(--safe-b));
-  display: flex; gap: 6px; padding: 6px; border-radius: 999px;
-  width: min(calc(100% - 32px), 360px);
-  background: rgba(20, 24, 38, .72); border: 1px solid var(--stroke);
-  backdrop-filter: blur(20px) saturate(160%); -webkit-backdrop-filter: blur(20px) saturate(160%);
-  box-shadow: 0 12px 40px rgba(0, 0, 0, .45);
-}
-.dock button {
-  flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: 48px; border-radius: 999px; font-weight: 600; font-size: 15px;
-}
-.dock button svg { width: 18px; height: 18px; }
-.dock .accent { background: linear-gradient(135deg, var(--blue), var(--violet)); box-shadow: 0 6px 18px rgba(120, 90, 255, .45); }
-
 /* ---------- Toast ---------- */
 .toast {
-  position: fixed; z-index: 6; left: 50%; bottom: calc(86px + var(--safe-b)); transform: translate(-50%, 12px);
+  position: fixed; z-index: 6; left: 50%; bottom: calc(24px + var(--safe-b)); transform: translate(-50%, 12px);
   padding: 10px 16px; border-radius: 999px; font-size: 14px; font-weight: 600;
   background: #fff; color: #10142a; box-shadow: 0 10px 30px rgba(0, 0, 0, .4);
   opacity: 0; pointer-events: none; transition: opacity .2s ease, transform .2s ease; white-space: nowrap;

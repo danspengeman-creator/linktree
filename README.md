@@ -32,6 +32,6 @@ Free, privacy friendly and cookie free, so no consent banner is needed.
    - `click/family/michelle-amy-photography`
    - `click/work/website`
    - `click/kids/nolan/give`, `click/kids/nolan/copy`
-   - `click/save-contact`, `click/share-page`
+   - `click/save-contact`
 
 Set `goatcounterCode: ""` to switch analytics off.
