@@ -30,7 +30,8 @@ Free, privacy friendly and cookie free, so no consent banner is needed.
 2. That's it. The dashboard shows page views plus every button click, for example:
    - `click/me/instagram`
    - `click/family/michelle-amy-photography`
-   - `click/kids/nolan/give`, `click/kids/nolan/copy`, `click/kids/nolan/qr`
+   - `click/work/website`
+   - `click/kids/nolan/give`, `click/kids/nolan/copy`
    - `click/save-contact`, `click/share-page`
 
 Set `goatcounterCode: ""` to switch analytics off.

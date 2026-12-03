@@ -21,13 +21,14 @@
   // ---------- Helpers ----------
   var ICONS = {
     camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
-    instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".6" fill="currentColor"/>',
+    instagram: '<rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/>',
     facebook: '<path d="M14 21v-7h2.5l.5-3H14V9.2c0-.9.3-1.5 1.6-1.5H17V5.1A20 20 0 0 0 14.8 5C12.6 5 11 6.3 11 8.8V11H8.5v3H11v7"/>',
     venmo: '<path d="M6 5h4l2 10 4.5-10H20l-6.5 14h-4z"/>',
     mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
     phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
-    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
     linkedin: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.8v.1M11.5 16v-5.5M11.5 13c0-1.6 1-2.6 2.3-2.6s2.2.9 2.2 2.6V16"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    gift: '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 4 8 4a2 2 0 0 0 0 4M12 8s1.5-4 4-4a2 2 0 0 1 0 4"/>',
     arrow: '<path d="M7 17 17 7M9 7h8v8"/>'
   };
   function icon(name) {
@@ -40,6 +41,7 @@
   }
   function slug(s) { return String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
   function $(id) { return document.getElementById(id); }
+  function buzz() { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} }
 
   var toastTimer;
   function toast(msg) {
@@ -62,74 +64,54 @@
     } else { fallback(); }
   }
 
-  function linkCard(l, section) {
-    var a = document.createElement("a");
-    a.className = "link";
-    a.href = l.url;
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.innerHTML =
-      '<span class="link-icon">' + icon(l.icon) + "</span>" +
-      '<span class="link-text"><span class="link-label">' + esc(l.label) + "</span>" +
-      (l.note ? '<span class="link-note">' + esc(l.note) + "</span>" : "") + "</span>" +
-      '<span class="link-go">' + icon("arrow") + "</span>";
-    a.addEventListener("click", function () { track(section + "/" + slug(l.label)); });
-    return a;
-  }
-  function renderLinks(id, list, section) {
-    var el = $(id);
-    (list || []).forEach(function (l) { if (l && l.url) el.appendChild(linkCard(l, section)); });
-    if (!el.children.length) el.remove();
-  }
-
   // ---------- Hero ----------
+  $("name").textContent = S.name || "";
   $("tagline").textContent = S.tagline || "";
   if (!S.tagline) $("tagline").remove();
 
-  $("shareBtn").addEventListener("click", function () {
-    track("share-page");
-    var url = location.href.split("#")[0];
-    if (navigator.share) {
-      navigator.share({ title: S.name, url: url }).catch(function () {});
-    } else {
-      copy(url, "Page link copied");
-    }
-  });
+  // Live local time chip
+  function tick() {
+    try {
+      var t = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
+      $("localText").textContent = "Oceanport, NJ · " + t;
+    } catch (e) {}
+  }
+  tick(); setInterval(tick, 30000);
 
   // ---------- Work ----------
   var W = S.work || {};
   $("workTitle").textContent = W.title || "";
   $("workOrg").textContent = W.org || "";
+  var card = $("workCard");
+  if (W.website) {
+    card.href = W.website;
+    card.addEventListener("click", function () { buzz(); track("work/website"); });
+  } else {
+    card.removeAttribute("href");
+    $("workCta").remove();
+  }
   var wa = $("workActions");
   function workBtn(href, ic, label, ev) {
     var a = document.createElement("a");
-    a.className = "icon-btn";
+    a.className = "glass-btn";
     a.href = href;
-    a.setAttribute("aria-label", label);
-    a.title = label;
     if (/^https?:/.test(href)) { a.target = "_blank"; a.rel = "noopener"; }
-    a.innerHTML = icon(ic);
-    a.addEventListener("click", function () { track("work/" + ev); });
+    a.innerHTML = icon(ic) + "<span>" + esc(label) + "</span>";
+    a.addEventListener("click", function () { buzz(); track("work/" + ev); });
     wa.appendChild(a);
   }
-  if (W.email) workBtn("mailto:" + W.email, "mail", "Email " + W.email, "email");
-  if (W.phone) workBtn("tel:" + W.phone, "phone", "Call " + W.phone, "call");
-  if (W.website) workBtn(W.website, "globe", W.org + " website", "website");
+  if (W.email) workBtn("mailto:" + W.email, "mail", "Email", "email");
+  if (W.phone) workBtn("tel:" + W.phone, "phone", "Call", "call");
   if (W.linkedin) workBtn(W.linkedin, "linkedin", "LinkedIn", "linkedin");
   if (!wa.children.length) wa.remove();
-  renderLinks("workLinks", S.workLinks, "work");
 
   // ---------- Save contact (vCard built from config) ----------
   $("contactBtn").addEventListener("click", function () {
-    track("save-contact");
+    buzz(); track("save-contact");
     var parts = (S.name || "").split(" ");
     var last = parts.length > 1 ? parts.pop() : "";
     var first = parts.join(" ");
-    var lines = [
-      "BEGIN:VCARD", "VERSION:3.0",
-      "N:" + last + ";" + first + ";;;",
-      "FN:" + S.name
-    ];
+    var lines = ["BEGIN:VCARD", "VERSION:3.0", "N:" + last + ";" + first + ";;;", "FN:" + S.name];
     if (W.org) lines.push("ORG:" + W.org);
     if (W.title) lines.push("TITLE:" + W.title);
     if (W.email) lines.push("EMAIL;TYPE=WORK:" + W.email);
@@ -146,55 +128,86 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   });
 
-  // ---------- Family ----------
-  renderLinks("familyLinks", S.familyLinks, "family");
+  $("shareBtn").addEventListener("click", function () {
+    buzz(); track("share-page");
+    var url = location.href.split("#")[0];
+    if (navigator.share) {
+      navigator.share({ title: S.name, url: url }).catch(function () {});
+    } else {
+      copy(url, "Page link copied");
+    }
+  });
 
+  // ---------- Family links ----------
+  var fl = $("familyLinks");
+  (S.familyLinks || []).forEach(function (l) {
+    if (!l || !l.url) return;
+    var a = document.createElement("a");
+    a.className = "link reveal";
+    a.href = l.url; a.target = "_blank"; a.rel = "noopener";
+    a.innerHTML =
+      '<span class="link-icon">' + icon(l.icon) + "</span>" +
+      '<span class="link-text"><span class="link-label">' + esc(l.label) + "</span>" +
+      (l.note ? '<span class="link-note">' + esc(l.note) + "</span>" : "") + "</span>" +
+      '<span class="link-go">' + icon("arrow") + "</span>";
+    a.addEventListener("click", function () { buzz(); track("family/" + slug(l.label)); });
+    fl.appendChild(a);
+  });
+  if (!fl.children.length) fl.remove();
+
+  // ---------- Kid tiles ----------
   var kidsEl = $("kids");
   (S.kids || []).forEach(function (k) {
     if (!k || !k.url) return;
     var id = slug(k.name);
-    var card = document.createElement("article");
-    card.className = "kid";
-    card.style.setProperty("--kid", k.color || "#1f4fd1");
+    var tile = document.createElement("div");
+    tile.className = "kid reveal";
+    tile.style.setProperty("--c1", k.color || "#4f7cff");
+    tile.style.setProperty("--c2", k.color2 || k.color || "#b14dff");
     var face = k.photo
-      ? '<img src="' + esc(k.photo) + '" alt="' + esc(k.name) + '">'
+      ? '<img src="' + esc(k.photo) + '" alt="">'
       : "<span>" + esc(k.name.charAt(0)) + "</span>";
-    card.innerHTML =
-      '<div class="kid-top">' +
-        '<div class="kid-face">' + face + "</div>" +
-        '<div><p class="kid-name">' + esc(k.name) + "</p>" +
-        (k.note ? '<p class="kid-note">' + esc(k.note) + "</p>" : "") + "</div>" +
-      "</div>" +
-      '<div class="kid-actions">' +
-        '<a class="btn primary" href="' + esc(k.url) + '" target="_blank" rel="noopener" data-act="give">Give a gift</a>' +
-        '<button class="btn" type="button" data-act="copy">Copy link</button>' +
-        '<button class="btn" type="button" data-act="qr" aria-expanded="false">QR</button>' +
-      "</div>" +
-      '<div class="kid-qr" hidden></div>';
-
-    card.querySelector('[data-act="give"]').addEventListener("click", function () { track("kids/" + id + "/give"); });
-    card.querySelector('[data-act="copy"]').addEventListener("click", function () {
-      track("kids/" + id + "/copy");
+    tile.innerHTML =
+      '<a class="kid-main" href="' + esc(k.url) + '" target="_blank" rel="noopener" aria-label="Send ' + esc(k.name) + ' a gift">' +
+        '<span class="kid-face">' + face + "</span>" +
+        '<span class="kid-name">' + esc(k.name) + "</span>" +
+        '<span class="kid-give">' + icon("gift") + "Give</span>" +
+      "</a>" +
+      '<button class="kid-copy" type="button" aria-label="Copy ' + esc(k.name) + "'s gift link\">" + icon("copy") + "</button>";
+    tile.querySelector(".kid-main").addEventListener("click", function () { buzz(); track("kids/" + id + "/give"); });
+    tile.querySelector(".kid-copy").addEventListener("click", function () {
+      buzz(); track("kids/" + id + "/copy");
       copy(k.url, k.name + "'s gift link copied");
     });
-    var qrBtn = card.querySelector('[data-act="qr"]');
-    var qrBox = card.querySelector(".kid-qr");
-    qrBtn.addEventListener("click", function () {
-      var open = qrBox.hasAttribute("hidden");
-      if (open && !qrBox.innerHTML && window.qrcode) {
-        var q = window.qrcode(0, "M");
-        q.addData(k.url);
-        q.make();
-        qrBox.innerHTML = q.createSvgTag({ cellSize: 5, margin: 2, scalable: true }) +
-          "<p>Scan with a phone camera to open " + esc(k.name) + "'s gift page</p>";
-      }
-      if (open) { qrBox.removeAttribute("hidden"); track("kids/" + id + "/qr"); }
-      else { qrBox.setAttribute("hidden", ""); }
-      qrBtn.setAttribute("aria-expanded", String(open));
-    });
-    kidsEl.appendChild(card);
+    kidsEl.appendChild(tile);
   });
 
-  // ---------- Me ----------
-  renderLinks("meLinks", S.meLinks, "me");
+  // ---------- Me (social tiles) ----------
+  var me = $("meLinks");
+  (S.meLinks || []).forEach(function (l) {
+    if (!l || !l.url) return;
+    var a = document.createElement("a");
+    a.className = "social reveal s-" + (l.icon || "link");
+    a.href = l.url; a.target = "_blank"; a.rel = "noopener";
+    a.innerHTML =
+      '<span class="social-icon">' + icon(l.icon) + "</span>" +
+      '<span class="social-label">' + esc(l.label) + "</span>" +
+      (l.note ? '<span class="social-note">' + esc(l.note) + "</span>" : "");
+    a.addEventListener("click", function () { buzz(); track("me/" + slug(l.label)); });
+    me.appendChild(a);
+  });
+
+  // ---------- Reveal on scroll (staggered) ----------
+  var items = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
+  items.forEach(function (el, i) { el.style.setProperty("--d", Math.min(i, 10) * 55 + "ms"); });
+  if ("IntersectionObserver" in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { rootMargin: "0px 0px -5% 0px" });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add("in"); });
+  }
 })();

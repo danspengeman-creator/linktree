@@ -19,7 +19,7 @@ window.SITE = {
     org: "STF Consulting",
     email: "",     // e.g. "dan@yourcompany.com"
     phone: "",     // e.g. "+17325551234"  (digits only, with country code)
-    website: "",   // e.g. "https://www.yourcompany.com"
+    website: "https://www.stfconsulting.net",
     linkedin: ""   // e.g. "https://www.linkedin.com/in/yourname"
   },
 
@@ -34,10 +34,11 @@ window.SITE = {
   ],
 
   // Oldest to youngest. "photo" is optional: drop e.g. lillian.jpg in the repo and set photo: "lillian.jpg"
+  // "color" and "color2" make the gradient on each tile.
   kids: [
-    { name: "Lillian",  url: "https://gifts.acorns.com/?code=EZGJ37", color: "#c2410c", photo: "", note: "Investing in Lillian's future" },
-    { name: "Nolan",    url: "https://gifts.acorns.com/?code=JNY9WI", color: "#1f4fd1", photo: "", note: "Investing in Nolan's future" },
-    { name: "Maybelle", url: "https://gifts.acorns.com/?code=0O4ZBA", color: "#7c3aed", photo: "", note: "Investing in Maybelle's future" }
+    { name: "Lillian",  url: "https://gifts.acorns.com/?code=EZGJ37", color: "#ff7a45", color2: "#e8336d", photo: "" },
+    { name: "Nolan",    url: "https://gifts.acorns.com/?code=JNY9WI", color: "#3b82f6", color2: "#22d3ee", photo: "" },
+    { name: "Maybelle", url: "https://gifts.acorns.com/?code=0O4ZBA", color: "#a855f7", color2: "#ec4899", photo: "" }
   ],
 
   // ---- Me ----

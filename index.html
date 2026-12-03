@@ -5,8 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dan Spengeman</title>
 <meta name="description" content="Work, family and everything else. All of Dan Spengeman's links in one place.">
-<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0b0d14">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dan">
 
 <!-- Share previews (texts, Slack, Facebook). Update og:url once you have a custom domain. -->
 <meta property="og:type" content="profile">
@@ -16,66 +19,84 @@
 <meta property="og:url" content="https://danspengeman-creator.github.io/linktree/">
 <meta name="twitter:card" content="summary">
 
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f4fd1'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='28' fill='white' text-anchor='middle'%3EDS%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234f7cff'/%3E%3Cstop offset='1' stop-color='%23b14dff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='28' fill='white' text-anchor='middle'%3EDS%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="avatar.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="aurora" aria-hidden="true">
+  <span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
 <main class="wrap">
-  <header class="hero">
-    <div class="avatar" id="avatar">
-      <img src="avatar.jpg" alt="Dan Spengeman" onerror="this.remove()">
-      <span aria-hidden="true">DS</span>
+  <header class="hero reveal">
+    <div class="ring">
+      <div class="avatar">
+        <img src="avatar.jpg" alt="Dan Spengeman" onerror="this.remove()">
+        <span aria-hidden="true">DS</span>
+      </div>
     </div>
-    <h1>Dan Spengeman</h1>
+    <h1 id="name">Dan Spengeman</h1>
     <p class="tagline" id="tagline"></p>
-    <div class="hero-actions">
-      <button class="pill" id="shareBtn" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
-        Share this page
-      </button>
-      <button class="pill" id="contactBtn" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
-        Save my contact
-      </button>
-    </div>
+    <p class="chip" id="localChip">
+      <span class="live"></span>
+      <span id="localText">Oceanport, NJ</span>
+    </p>
   </header>
 
   <section class="section" id="work">
-    <h2><span class="dot work"></span>Work</h2>
-    <div class="work-card">
-      <div>
+    <h2 class="reveal"><span>Work</span></h2>
+    <a class="work-card reveal" id="workCard" target="_blank" rel="noopener">
+      <div class="work-glow" aria-hidden="true"></div>
+      <div class="work-body">
+        <p class="eyebrow" id="workOrg"></p>
         <p class="work-title" id="workTitle"></p>
-        <p class="work-org" id="workOrg"></p>
+        <p class="work-cta" id="workCta">Visit website
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
+        </p>
       </div>
-      <div class="work-actions" id="workActions"></div>
-    </div>
-    <div class="links" id="workLinks"></div>
+    </a>
+    <div class="work-actions reveal" id="workActions"></div>
   </section>
 
   <section class="section" id="family">
-    <h2><span class="dot family"></span>Family</h2>
+    <h2 class="reveal"><span>Family</span></h2>
     <div class="links" id="familyLinks"></div>
-    <h3>Fund my kids' futures</h3>
-    <p class="sub">Each link goes straight to that kid's Acorns gift page. Grandparents: tap <b>Copy link</b> to text it to someone, or <b>QR</b> to scan it from another phone.</p>
+
+    <div class="kids-head reveal">
+      <h3>Fund my kids' futures</h3>
+      <p>Tap a name to send a gift to their Acorns account.</p>
+    </div>
     <div class="kids" id="kids"></div>
   </section>
 
   <section class="section" id="me">
-    <h2><span class="dot me"></span>Me</h2>
-    <div class="links" id="meLinks"></div>
+    <h2 class="reveal"><span>Me</span></h2>
+    <div class="socials" id="meLinks"></div>
   </section>
 
-  <footer class="foot">
-    <p>Oceanport, NJ</p>
+  <footer class="foot reveal">
+    <p>Made in Oceanport, NJ</p>
   </footer>
 </main>
 
+<nav class="dock" aria-label="Quick actions">
+  <button type="button" id="contactBtn">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+    Save contact
+  </button>
+  <button type="button" id="shareBtn" class="accent">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+    Share
+  </button>
+</nav>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="qrcode.js"></script>
 <script src="config.js"></script>
 <script src="app.js"></script>
 </body>
