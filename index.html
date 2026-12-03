@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dan Spengeman</title>
+<meta name="description" content="Work, family and everything else. All of Dan Spengeman's links in one place.">
+<meta name="theme-color" content="#f4f1ea" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14161a" media="(prefers-color-scheme: dark)">
+
+<!-- Share previews (texts, Slack, Facebook). Update og:url once you have a custom domain. -->
+<meta property="og:type" content="profile">
+<meta property="og:title" content="Dan Spengeman">
+<meta property="og:description" content="Work, family and everything else. All my links in one place.">
+<meta property="og:image" content="avatar.jpg">
+<meta property="og:url" content="https://danspengeman-creator.github.io/linktree/">
+<meta name="twitter:card" content="summary">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231f4fd1'/%3E%3Ctext x='32' y='42' font-family='Arial' font-weight='700' font-size='28' fill='white' text-anchor='middle'%3EDS%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <header class="hero">
+    <div class="avatar" id="avatar">
+      <img src="avatar.jpg" alt="Dan Spengeman" onerror="this.remove()">
+      <span aria-hidden="true">DS</span>
+    </div>
+    <h1>Dan Spengeman</h1>
+    <p class="tagline" id="tagline"></p>
+    <div class="hero-actions">
+      <button class="pill" id="shareBtn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+        Share this page
+      </button>
+      <button class="pill" id="contactBtn" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        Save my contact
+      </button>
+    </div>
+  </header>
+
+  <section class="section" id="work">
+    <h2><span class="dot work"></span>Work</h2>
+    <div class="work-card">
+      <div>
+        <p class="work-title" id="workTitle"></p>
+        <p class="work-org" id="workOrg"></p>
+      </div>
+      <div class="work-actions" id="workActions"></div>
+    </div>
+    <div class="links" id="workLinks"></div>
+  </section>
+
+  <section class="section" id="family">
+    <h2><span class="dot family"></span>Family</h2>
+    <div class="links" id="familyLinks"></div>
+    <h3>Fund my kids' futures</h3>
+    <p class="sub">Each link goes straight to that kid's Acorns gift page. Grandparents: tap <b>Copy link</b> to text it to someone, or <b>QR</b> to scan it from another phone.</p>
+    <div class="kids" id="kids"></div>
+  </section>
+
+  <section class="section" id="me">
+    <h2><span class="dot me"></span>Me</h2>
+    <div class="links" id="meLinks"></div>
+  </section>
+
+  <footer class="foot">
+    <p>Oceanport, NJ</p>
+  </footer>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="qrcode.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
