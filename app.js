@@ -83,6 +83,13 @@
   $("workTitle").textContent = W.title || "";
   $("workOrg").textContent = W.org || "";
   var card = $("workCard");
+  if (W.logo) {
+    var wl = $("workLogo");
+    wl.onload = function () { wl.hidden = false; };
+    wl.onerror = function () { wl.remove(); };
+    wl.alt = W.org || "";
+    wl.src = W.logo;
+  }
   if (W.website) {
     card.href = W.website;
     card.addEventListener("click", function () { buzz(); track("work/website"); });
@@ -136,7 +143,9 @@
     a.className = "link reveal";
     a.href = l.url; a.target = "_blank"; a.rel = "noopener";
     a.innerHTML =
-      '<span class="link-icon">' + icon(l.icon) + "</span>" +
+      '<span class="link-icon' + (l.logo ? " has-logo" : "") + '">' +
+        (l.logo ? '<img src="' + esc(l.logo) + '" alt="" onerror="this.parentNode.classList.remove(\'has-logo\');this.remove()">' : "") +
+        icon(l.icon) + "</span>" +
       '<span class="link-text"><span class="link-label">' + esc(l.label) + "</span>" +
       (l.note ? '<span class="link-note">' + esc(l.note) + "</span>" : "") + "</span>" +
       '<span class="link-go">' + icon("arrow") + "</span>";
@@ -154,9 +163,8 @@
     tile.className = "kid reveal";
     tile.style.setProperty("--c1", k.color || "#4f7cff");
     tile.style.setProperty("--c2", k.color2 || k.color || "#b14dff");
-    var face = k.photo
-      ? '<img src="' + esc(k.photo) + '" alt="">'
-      : "<span>" + esc(k.name.charAt(0)) + "</span>";
+    var face = "<span>" + esc(k.name.charAt(0)) + "</span>" +
+      (k.photo ? '<img src="' + esc(k.photo) + '" alt="" onerror="this.remove()">' : "");
     tile.innerHTML =
       '<a class="kid-main" href="' + esc(k.url) + '" target="_blank" rel="noopener" aria-label="Send ' + esc(k.name) + ' a gift">' +
         '<span class="kid-face">' + face + "</span>" +
@@ -187,15 +195,20 @@
     me.appendChild(a);
   });
 
-  // ---------- Reveal on scroll (staggered) ----------
+  // ---------- Reveal on scroll ----------
+  // Items fade in quickly as they approach the screen; each batch gets a tiny stagger.
   var items = Array.prototype.slice.call(document.querySelectorAll(".reveal"));
-  items.forEach(function (el, i) { el.style.setProperty("--d", Math.min(i, 10) * 55 + "ms"); });
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
+      var n = 0;
       entries.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+        if (e.isIntersecting) {
+          e.target.style.setProperty("--d", Math.min(n++, 6) * 40 + "ms");
+          e.target.classList.add("in");
+          io.unobserve(e.target);
+        }
       });
-    }, { rootMargin: "0px 0px -5% 0px" });
+    }, { rootMargin: "0px 0px 25% 0px" });
     items.forEach(function (el) { io.observe(el); });
   } else {
     items.forEach(function (el) { el.classList.add("in"); });

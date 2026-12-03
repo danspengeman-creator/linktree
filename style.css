@@ -46,7 +46,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 /* ---------- Reveal animation ---------- */
-.js .reveal { opacity: 0; transform: translateY(18px) scale(.98); transition: opacity .6s ease, transform .6s cubic-bezier(.2, .8, .2, 1); transition-delay: var(--d, 0ms); }
+.js .reveal { opacity: 0; transform: translateY(12px); transition: opacity .35s ease, transform .4s cubic-bezier(.2, .8, .2, 1); transition-delay: var(--d, 0ms); }
 .js .reveal.in { opacity: 1; transform: none; }
 
 /* ---------- Hero ---------- */
@@ -107,6 +107,10 @@ h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg
 }
 @keyframes sheen { 0%, 60% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
 .work-body { position: relative; }
+.work-logo {
+  display: block; height: 40px; max-width: 160px; width: auto; object-fit: contain;
+  margin-bottom: 14px; padding: 6px 10px; border-radius: 10px; background: #fff;
+}
 .eyebrow { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #c9d4ff; }
 .work-title { margin: 0; font: 700 24px/1.15 var(--display); letter-spacing: -.01em; }
 .work-cta {
@@ -135,6 +139,10 @@ h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg
   background: linear-gradient(135deg, #ff9a5a, #ff4d8d); color: #fff;
   box-shadow: 0 6px 18px rgba(255, 77, 141, .35);
 }
+.link-icon { position: relative; overflow: hidden; }
+.link-icon.has-logo { background: #fff; box-shadow: 0 6px 18px rgba(0, 0, 0, .25); }
+.link-icon.has-logo svg { display: none; }
+.link-icon img { width: 100%; height: 100%; object-fit: contain; padding: 5px; }
 .link-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .link-label { font-weight: 600; }
 .link-note { color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -164,7 +172,8 @@ h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg
   background: rgba(255, 255, 255, .22); border: 2px solid rgba(255, 255, 255, .55);
   font: 800 26px/1 var(--display); color: #fff;
 }
-.kid-face img { width: 100%; height: 100%; object-fit: cover; }
+.kid-face { position: relative; }
+.kid-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .kid-name { font: 700 16px/1.1 var(--display); color: #fff; text-shadow: 0 1px 8px rgba(0, 0, 0, .2); }
 .kid-give {
   display: inline-flex; align-items: center; gap: 5px; margin-top: 2px;

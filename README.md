@@ -6,8 +6,18 @@ A fast, self-hosted replacement for Linktree. Plain HTML, CSS and JavaScript wit
 
 Everything on the page lives in **`config.js`**. Change a label, add a link or fill in your work email there. Any field left as `""` is hidden automatically.
 
-- **Profile photo:** add a square image named `avatar.jpg` to the repo. Until then the page shows "DS" initials.
-- **Kid photos:** add images (e.g. `lillian.jpg`) and set `photo: "lillian.jpg"` on that kid in `config.js`.
+### Images
+
+Upload these into the `images` folder with these exact names (all lowercase). Any that are missing fall back to initials or icons.
+
+| File | What it is | Tips |
+|---|---|---|
+| `images/avatar.jpg` | Dan's profile photo | Square, about 600 x 600 |
+| `images/stf-logo.png` | STF Consulting logo | Wide logo, transparent background |
+| `images/michelle-logo.png` | Michelle Amy Photography logo | Square-ish, transparent background |
+| `images/lillian.jpg` | Lillian | Square, face centered, about 400 x 400 |
+| `images/nolan.jpg` | Nolan | Same |
+| `images/maybelle.jpg` | Maybelle | Same |
 
 ## Publishing on GitHub Pages
 
