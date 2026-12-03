@@ -25,15 +25,31 @@ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width:
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
 a { color: inherit; text-decoration: none; }
 
-/* ---------- Animated aurora background ---------- */
-.aurora { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
-.blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; will-change: transform; }
-.b1 { width: 70vw; height: 70vw; max-width: 520px; max-height: 520px; background: var(--blue); top: -18%; left: -25%; animation: drift1 18s ease-in-out infinite alternate; }
-.b2 { width: 60vw; height: 60vw; max-width: 460px; max-height: 460px; background: var(--violet); top: 8%; right: -30%; animation: drift2 22s ease-in-out infinite alternate; }
-.b3 { width: 55vw; height: 55vw; max-width: 420px; max-height: 420px; background: var(--pink); bottom: -20%; left: 10%; opacity: .35; animation: drift3 26s ease-in-out infinite alternate; }
-@keyframes drift1 { to { transform: translate(18vw, 12vh) scale(1.15); } }
-@keyframes drift2 { to { transform: translate(-20vw, 20vh) scale(.9); } }
-@keyframes drift3 { to { transform: translate(15vw, -25vh) scale(1.2); } }
+/* ---------- Animated aurora background ----------
+   Colors (--a1..--a4) change with the time of day in Oceanport.
+   Each layer drifts on its own and is also nudged by scroll, touch and tilt (--sx, --sy, --mx, --my set in app.js). */
+.aurora {
+  position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+  --a1: #4f7cff; --a2: #b14dff; --a3: #ff4d8d; --a4: #22d3ee;
+  --sx: 0; --sy: 0; --mx: 0; --my: 0;
+}
+.layer { position: absolute; inset: 0; transition: transform 1.2s cubic-bezier(.2, .8, .2, 1); will-change: transform; }
+.l1 { transform: translate3d(calc(var(--mx) * 40px), calc(var(--sy) * -120px + var(--my) * 40px), 0); }
+.l2 { transform: translate3d(calc(var(--mx) * -55px), calc(var(--sy) * -220px + var(--my) * -30px), 0); }
+.l3 { transform: translate3d(calc(var(--mx) * 30px), calc(var(--sy) * -320px + var(--my) * 50px), 0); }
+.l4 { transform: translate3d(calc(var(--mx) * -35px), calc(var(--sy) * -180px + var(--my) * -45px), 0); }
+.blob { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .55; will-change: transform; transition: background 4s ease; }
+.b1 { width: 75vw; height: 75vw; max-width: 540px; max-height: 540px; background: var(--a1); top: -18%; left: -25%; animation: drift1 14s ease-in-out infinite alternate; }
+.b2 { width: 62vw; height: 62vw; max-width: 470px; max-height: 470px; background: var(--a2); top: 8%; right: -30%; animation: drift2 17s ease-in-out infinite alternate; }
+.b3 { width: 58vw; height: 58vw; max-width: 430px; max-height: 430px; background: var(--a3); top: 60%; left: 5%; opacity: .4; animation: drift3 20s ease-in-out infinite alternate; }
+.b4 { width: 50vw; height: 50vw; max-width: 380px; max-height: 380px; background: var(--a4); top: 110%; right: -15%; opacity: .35; animation: drift4 23s ease-in-out infinite alternate; }
+@keyframes drift1 { 50% { transform: translate(12vw, 18vh) scale(1.2); } 100% { transform: translate(28vw, 6vh) scale(.95); } }
+@keyframes drift2 { 50% { transform: translate(-24vw, 14vh) scale(.85); } 100% { transform: translate(-8vw, 30vh) scale(1.15); } }
+@keyframes drift3 { 50% { transform: translate(22vw, -14vh) scale(1.25); } 100% { transform: translate(-6vw, -28vh) scale(1); } }
+@keyframes drift4 { 50% { transform: translate(-20vw, -20vh) scale(1.1); } 100% { transform: translate(-30vw, -6vh) scale(.9); } }
+/* Brief color burst when something is tapped */
+.aurora.pulse .blob { opacity: .75; transition: opacity .25s ease, background 4s ease; }
+.aurora .blob { transition: opacity 1.2s ease, background 4s ease; }
 .grain {
   position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .08; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -205,7 +221,6 @@ h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg
 .s-venmo .social-icon { background: linear-gradient(160deg, #3d95ce, #0074de); box-shadow: 0 6px 20px rgba(0, 140, 255, .35); }
 
 /* ---------- Footer ---------- */
-.foot { margin-top: 40px; text-align: center; color: #6c7389; font-size: 13px; }
 
 /* ---------- Toast ---------- */
 .toast {
@@ -224,6 +239,6 @@ h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg
   .kids, .socials { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .blob, .ring, .ring .avatar, .work-glow, .live { animation: none !important; }
+  .blob, .layer, .ring, .ring .avatar, .work-glow, .live { animation: none !important; }
   .js .reveal { opacity: 1; transform: none; transition: none; }
 }

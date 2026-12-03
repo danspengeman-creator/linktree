@@ -64,6 +64,64 @@
     } else { fallback(); }
   }
 
+  // ---------- Dynamic background ----------
+  var aurora = document.querySelector(".aurora");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // 1. Colors follow the time of day in Oceanport (NJ time, not the viewer's)
+  var PALETTES = {
+    dawn:  ["#ff8a5b", "#ff4d8d", "#ffc857", "#8b5cf6"],  // 5am to 9am
+    day:   ["#3b82f6", "#22d3ee", "#a855f7", "#34d399"],  // 9am to 5pm
+    dusk:  ["#ff6b3d", "#c026d3", "#f43f5e", "#6366f1"],  // 5pm to 8pm
+    night: ["#4f7cff", "#b14dff", "#ff4d8d", "#1e3a8a"]   // 8pm to 5am
+  };
+  function njHour() {
+    try { return parseInt(new Date().toLocaleString("en-US", { hour: "numeric", hour12: false, timeZone: "America/New_York" }), 10) % 24; }
+    catch (e) { return new Date().getHours(); }
+  }
+  function applyPalette() {
+    var h = njHour();
+    var p = h >= 5 && h < 9 ? PALETTES.dawn : h >= 9 && h < 17 ? PALETTES.day : h >= 17 && h < 20 ? PALETTES.dusk : PALETTES.night;
+    p.forEach(function (c, i) { aurora.style.setProperty("--a" + (i + 1), c); });
+  }
+  applyPalette(); setInterval(applyPalette, 60000);
+
+  if (!reduce) {
+    // 2. Layers move at different speeds as you scroll (parallax)
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () {
+        var max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+        aurora.style.setProperty("--sy", (scrollY / max).toFixed(3));
+        ticking = false;
+      });
+    }
+    addEventListener("scroll", onScroll, { passive: true });
+
+    // 3. Glows lean toward your finger or mouse
+    function lean(x, y) {
+      aurora.style.setProperty("--mx", ((x / innerWidth) * 2 - 1).toFixed(3));
+      aurora.style.setProperty("--my", ((y / innerHeight) * 2 - 1).toFixed(3));
+    }
+    addEventListener("pointermove", function (e) { lean(e.clientX, e.clientY); }, { passive: true });
+    addEventListener("touchstart", function (e) { var t = e.touches[0]; if (t) lean(t.clientX, t.clientY); }, { passive: true });
+
+    // 4. Tilting the phone shifts the glows (Android; iPhones need a permission prompt, so they skip this)
+    addEventListener("deviceorientation", function (e) {
+      if (e.gamma == null) return;
+      aurora.style.setProperty("--mx", Math.max(-1, Math.min(1, e.gamma / 30)).toFixed(3));
+      aurora.style.setProperty("--my", Math.max(-1, Math.min(1, (e.beta - 45) / 30)).toFixed(3));
+    }, { passive: true });
+
+    // 5. A quick color burst on every tap
+    document.addEventListener("click", function (e) {
+      if (!e.target.closest("a, button")) return;
+      aurora.classList.add("pulse");
+      setTimeout(function () { aurora.classList.remove("pulse"); }, 350);
+    });
+  }
+
   // ---------- Hero ----------
   $("name").textContent = S.name || "";
   $("tagline").textContent = S.tagline || "";
