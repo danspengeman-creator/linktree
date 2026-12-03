@@ -200,4 +200,5 @@
   } else {
     items.forEach(function (el) { el.classList.add("in"); });
   }
+  document.documentElement.classList.add("ready");
 })();
