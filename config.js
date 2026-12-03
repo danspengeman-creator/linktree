@@ -21,7 +21,7 @@ window.SITE = {
     phone: "",     // e.g. "+17325551234"  (digits only, with country code)
     website: "https://www.stfconsulting.net",
     linkedin: "",  // e.g. "https://www.linkedin.com/in/yourname"
-    logo: "images/stf-logo.png"
+    logo: "images/stf-logo-white.png"   // white version made for the dark card
   },
 
   // ---- Family ----

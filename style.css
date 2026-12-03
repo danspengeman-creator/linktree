@@ -111,28 +111,42 @@ h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg
 
 /* ---------- Work ---------- */
 .work-card {
-  position: relative; display: block; overflow: hidden; border-radius: 24px; padding: 22px 20px;
-  background: linear-gradient(135deg, rgba(79, 124, 255, .35), rgba(177, 77, 255, .25));
-  border: 1px solid rgba(160, 180, 255, .3);
-  box-shadow: 0 12px 40px rgba(40, 70, 200, .3), inset 0 1px 0 rgba(255, 255, 255, .15);
+  position: relative; display: block; overflow: hidden; border-radius: 24px; padding: 24px 22px 22px;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(47, 133, 235, .55), transparent 60%),
+    linear-gradient(150deg, #0d3f86 0%, #0a2550 55%, #081833 100%);
+  border: 1px solid rgba(110, 170, 255, .35);
+  box-shadow: 0 14px 44px rgba(0, 70, 170, .45), inset 0 1px 0 rgba(255, 255, 255, .18);
+}
+/* Oversized logo watermark bleeding off the right edge */
+.work-card::before {
+  content: ""; position: absolute; right: -70px; bottom: -40px; width: 300px; height: 155px;
+  background: url("images/stf-logo-white.png") center / contain no-repeat;
+  opacity: .08; transform: rotate(-8deg); pointer-events: none;
+}
+/* Brand blue accent stripe, echoing the CONSULTING bar */
+.work-card::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 4px;
+  background: linear-gradient(90deg, #2f8ae6, #5fb2ff 50%, #2f8ae6);
 }
 .work-glow {
   position: absolute; inset: -40%; pointer-events: none;
-  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .22) 50%, transparent 60%);
-  animation: sheen 5s ease-in-out infinite;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, .16) 50%, transparent 60%);
+  animation: sheen 6s ease-in-out infinite;
 }
 @keyframes sheen { 0%, 60% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
 .work-body { position: relative; }
 .work-logo {
-  display: block; height: 40px; max-width: 160px; width: auto; object-fit: contain;
-  margin-bottom: 14px; padding: 6px 10px; border-radius: 10px; background: #fff;
+  display: block; height: 58px; width: auto; max-width: 70%; object-fit: contain;
+  margin-bottom: 18px; filter: drop-shadow(0 4px 14px rgba(0, 0, 0, .35));
 }
+.work-logo:not([hidden]) + .eyebrow { display: none; }
 .eyebrow { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #c9d4ff; }
 .work-title { margin: 0; font: 700 24px/1.15 var(--display); letter-spacing: -.01em; }
 .work-cta {
   display: inline-flex; align-items: center; gap: 6px; margin: 16px 0 0;
   padding: 8px 14px; border-radius: 999px; font-size: 14px; font-weight: 600;
-  background: #fff; color: #10142a;
+  background: #fff; color: #0a2550;
 }
 .work-cta svg { width: 16px; height: 16px; stroke-width: 2.2; }
 .work-actions { display: flex; gap: 8px; margin-top: 10px; }
