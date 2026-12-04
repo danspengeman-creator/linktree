@@ -313,7 +313,7 @@
       var n = 0;
       entries.forEach(function (e) {
         if (e.isIntersecting) {
-          e.target.style.setProperty("--d", Math.min(n++, 6) * 40 + "ms");
+          e.target.style.setProperty("--d", Math.min(n++, 10) * 35 + "ms");
           e.target.classList.add("in");
           io.unobserve(e.target);
         }
