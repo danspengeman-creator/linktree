@@ -2,13 +2,13 @@
 // even on a weak signal. The page itself is always checked for updates first;
 // images, styles and scripts load from the saved copy and refresh in the background.
 // Bump VERSION whenever you want every phone to drop its saved copy.
-var VERSION = "links-v7";
+var VERSION = "links-v8";
 var CORE = [
   "./",
   "index.html",
-  "style.css?v=18",
-  "config.js?v=18",
-  "app.js?v=18",
+  "style.css?v=19",
+  "config.js?v=19",
+  "app.js?v=19",
   "favicon.svg",
   "images/avatar.jpg",
   "images/stf-logo-white.png",
