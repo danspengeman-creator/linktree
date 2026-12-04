@@ -21,6 +21,10 @@ Upload these into the `images` folder with these exact names (all lowercase). An
 | `images/nolan.jpg` | Nolan | Same |
 | `images/maybelle.jpg` | Maybelle | Same |
 
+## Live address
+
+The page lives at **https://spengeman.com/linktree/**. A Cloudflare Worker named `linktree` (route `spengeman.com/linktree*`) serves the GitHub Pages copy at that address, so everything is still edited here in GitHub.
+
 ## Publishing on GitHub Pages
 
 1. Repo **Settings > Pages**
@@ -52,5 +56,5 @@ Set `goatcounterCode: ""` to switch analytics off.
 
 - **Birthday badges:** each kid's `birthday` in `config.js` is `"MM-DD"`. A badge appears on their tile 30 days before ("Birthday in 20 days") and says "Happy birthday!" on the day, using New Jersey time.
 - **Offline saving (`sw.js`):** phones save the page so repeat visits open instantly. The page always checks for updates first, so edits show up on the next visit. If something ever looks stuck, change `VERSION` in `sw.js` (e.g. `links-v2`) and every phone drops its saved copy.
-- **Not found page (`404.html`):** uses `/linktree/` paths. If you move to a custom domain, change those to `/`.
+- **Not found page (`404.html`):** uses `/linktree/` paths, which match both GitHub and spengeman.com/linktree.
 - **Icons:** `favicon.*` is the DS monogram for browser tabs; `apple-touch-icon.png` and `icon-*.png` use your photo for home screens.
