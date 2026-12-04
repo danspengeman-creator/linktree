@@ -208,12 +208,15 @@
   // Work / Personal picker
   Array.prototype.forEach.call(document.querySelectorAll("#sheetSeg .seg-btn"), function (b) {
     b.addEventListener("click", function () {
-      kind = b.getAttribute("data-kind");
+      var next = b.getAttribute("data-kind");
+      if (next === kind) return;
+      kind = next;
+      $("sheetSeg").setAttribute("data-active", kind);
       Array.prototype.forEach.call(document.querySelectorAll("#sheetSeg .seg-btn"), function (x) {
         x.setAttribute("aria-selected", String(x === b));
       });
-      setSub(); buzz(); track("save-contact/pick-" + kind);
-      if (contact) renderRows();
+      buzz(); track("save-contact/pick-" + kind);
+      swapRows();
     });
   });
 
@@ -308,7 +311,6 @@
       return out;
     }
     var c = (contact && contact.work) || {}, sp = c.support || {}, ad = c.address || {};
-    if (c.mobile) out.push(["phone", "Mobile", fmtPhone(c.mobile)]);
     if (c.phone) out.push(["phone", "Work", fmtPhone(c.phone)]);
     if (c.email) out.push(["mail", "Email", c.email]);
     if (sp.phone) out.push(["phone", "STF Support", fmtPhone(sp.phone)]);
@@ -319,6 +321,23 @@
     if (W.linkedin) out.push(["linkedin", "LinkedIn", clean(W.linkedin)]);
     if (photoB64) out.push(["user", "Photo", "Included"]);
     return out;
+  }
+  // Cross-fade the details when switching cards: slide out, swap, slide in from the other side
+  var swapTimer;
+  function swapRows() {
+    var rows = $("sheetRows"), sub = $("sheetSub");
+    var dir = kind === "personal" ? 1 : -1;
+    clearTimeout(swapTimer);
+    rows.style.setProperty("--dir", dir);
+    rows.classList.add("swap-out"); sub.classList.add("swap-out");
+    swapTimer = setTimeout(function () {
+      setSub();
+      if (contact) renderRows();
+      rows.classList.remove("swap-out"); sub.classList.remove("swap-out");
+      rows.classList.add("swap-in"); sub.classList.add("swap-in");
+      void rows.offsetWidth;
+      rows.classList.remove("swap-in"); sub.classList.remove("swap-in");
+    }, 140);
   }
   function renderRows() {
     $("sheetRows").innerHTML = rowsList().map(function (r) {
@@ -345,8 +364,7 @@
       var c = (contact && contact.work) || {}, sp = c.support || {}, ad = c.address || {};
       if (W.org) L.push("ORG:" + vEsc(W.org));
       if (W.title) L.push("TITLE:" + vEsc(W.title));
-      if (c.mobile) L.push("TEL;TYPE=CELL,VOICE,pref:" + c.mobile);
-      if (c.phone) L.push("TEL;TYPE=WORK,VOICE:" + c.phone);
+      if (c.phone) L.push("TEL;TYPE=WORK,VOICE,pref:" + c.phone);
       if (sp.phone) { L.push("item1.TEL:" + sp.phone); L.push("item1.X-ABLabel:STF Support"); }
       if (c.email) L.push("EMAIL;TYPE=INTERNET,WORK,pref:" + c.email);
       if (sp.email) { L.push("item2.EMAIL;TYPE=INTERNET:" + sp.email); L.push("item2.X-ABLabel:STF Support"); }
