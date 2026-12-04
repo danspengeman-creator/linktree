@@ -49,7 +49,7 @@ window.SITE = {
   // "birthday" is "MM-DD". A badge shows for the 30 days before, and "Happy birthday!" on the day.
   kids: [
     { name: "Lillian",  url: "https://gifts.acorns.com/?code=EZGJ37", color: "#ff7a45", color2: "#e8336d", photo: "images/lillian.jpg",  birthday: "06-11" },
-    { name: "Nolan",    url: "https://gifts.acorns.com/?code=JNY9WI", color: "#3b82f6", color2: "#22d3ee", photo: "images/nolan.jpg",    birthday: "12-24" },
+    { name: "Nolan",    url: "https://gifts.acorns.com/?code=JNY9WI", color: "#1d4ed8", color2: "#1e3a8a", photo: "images/nolan.jpg",    birthday: "12-24" },
     { name: "Maybelle", url: "https://gifts.acorns.com/?code=0O4ZBA", color: "#a855f7", color2: "#ec4899", photo: "images/maybelle.jpg", birthday: "05-02" }
   ],
 
