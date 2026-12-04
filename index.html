@@ -55,7 +55,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 <script>
   // Hide content for the fade-in only when JavaScript runs, and show it anyway if app.js fails.
   document.documentElement.classList.add("js");
@@ -96,6 +96,10 @@
   <section class="section" id="me">
     <h2 class="reveal"><span>Me</span></h2>
     <div class="socials" id="meLinks"></div>
+    <button type="button" class="glass-btn save reveal" id="contactBtn">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M19 3v4M17 5h4"/></svg>
+      <span>Save my contact</span>
+    </button>
   </section>
 
   <section class="section" id="work">
@@ -111,10 +115,6 @@
         </p>
       </div>
     </a>
-    <button type="button" class="glass-btn save reveal" id="contactBtn">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/><path d="M19 3v4M17 5h4"/></svg>
-      <span>Save my contact</span>
-    </button>
   </section>
 
   <section class="section" id="family">
@@ -168,8 +168,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js?v=24"></script>
-<script src="app.js?v=24"></script>
+<script src="config.js?v=25"></script>
+<script src="app.js?v=25"></script>
 <script>
   // Faster repeat visits: save the page on the phone so it opens instantly next time
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
