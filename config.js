@@ -28,7 +28,7 @@ window.SITE = {
   // check proves the visitor is a person, not a bot.
   contact: {
     api: "https://spengeman.com/linktree/api/contact",
-    turnstileSiteKey: ""   // public "site key" from Cloudflare > Turnstile (safe to share)
+    turnstileSiteKey: "0x4AAAAAAGgQBN820t5r5AYq"   // public "site key" from Cloudflare > Turnstile (safe to share)
   },
 
   // Photo used in the saved contact. Falls back to the profile photo if missing.
