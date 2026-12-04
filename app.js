@@ -84,7 +84,16 @@
     var p = h >= 5 && h < 9 ? PALETTES.dawn : h >= 9 && h < 17 ? PALETTES.day : h >= 17 && h < 20 ? PALETTES.dusk : PALETTES.night;
     p.forEach(function (c, i) { aurora.style.setProperty("--a" + (i + 1), c); });
   }
-  applyPalette(); setInterval(applyPalette, 60000);
+  applyPalette();
+  var paletteTimer = setInterval(applyPalette, 60000);
+
+  // Battery saver: freeze every animation and timer while the tab is hidden
+  document.addEventListener("visibilitychange", function () {
+    var hidden = document.hidden;
+    document.documentElement.classList.toggle("paused", hidden);
+    clearInterval(paletteTimer);
+    if (!hidden) { applyPalette(); paletteTimer = setInterval(applyPalette, 60000); }
+  });
 
   if (!reduce) {
     // 2. Layers move at different speeds as you scroll (parallax)
@@ -127,14 +136,6 @@
   $("tagline").textContent = S.tagline || "";
   if (!S.tagline) $("tagline").remove();
 
-  // Live local time chip
-  function tick() {
-    try {
-      var t = new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/New_York" });
-      $("localText").textContent = "Oceanport, NJ · " + t;
-    } catch (e) {}
-  }
-  tick(); setInterval(tick, 30000);
 
   // ---------- Work ----------
   var W = S.work || {};
