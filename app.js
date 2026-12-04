@@ -300,7 +300,7 @@
     a.innerHTML =
       '<span class="social-icon">' + icon(l.icon) + "</span>" +
       '<span class="social-label">' + esc(l.label) + "</span>" +
-      (l.note ? '<span class="social-note">' + esc(l.note) + "</span>" : "");
+      (l.note ? '<span class="social-note">' + esc(l.note).replace(/([a-z])(?=[A-Z])|(-)/g, "$1$2<wbr>") + "</span>" : "");
     a.addEventListener("click", function () { buzz(); track("me/" + slug(l.label)); });
     me.appendChild(a);
   });

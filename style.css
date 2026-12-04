@@ -239,7 +239,7 @@ h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg
 .social-icon { width: 50px; height: 50px; border-radius: 16px; display: grid; place-items: center; color: #fff; background: #333; }
 .social-icon svg { width: 24px; height: 24px; }
 .social-label { font-weight: 600; font-size: 15px; }
-.social-note { color: var(--muted); font-size: 11.5px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 0 4px; }
+.social-note { color: var(--muted); font-size: 11.5px; line-height: 1.3; max-width: 100%; padding: 0 4px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .s-instagram .social-icon { background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%); box-shadow: 0 6px 20px rgba(214, 36, 159, .4); }
 .s-facebook .social-icon { background: linear-gradient(160deg, #3b8cff, #1557d6); box-shadow: 0 6px 20px rgba(24, 119, 242, .4); }
 .s-venmo .social-icon { background: linear-gradient(160deg, #3d95ce, #0074de); box-shadow: 0 6px 20px rgba(0, 140, 255, .35); }

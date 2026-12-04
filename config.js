@@ -55,7 +55,7 @@ window.SITE = {
 
   // ---- Me ----
   meLinks: [
-    { label: "Instagram", note: "@donthitthesubaru", url: "https://www.instagram.com/donthitthesubaru/", icon: "instagram" },
+    { label: "Instagram", note: "@DontHitTheSubaru", url: "https://www.instagram.com/donthitthesubaru/", icon: "instagram" },
     { label: "Facebook",  note: "Dan Spengeman",     url: "https://www.facebook.com/danspengeman",       icon: "facebook" },
     { label: "Venmo",     note: "@Dan-Spengeman",    url: "https://www.venmo.com/u/Dan-Spengeman",       icon: "venmo" }
   ]
