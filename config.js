@@ -17,17 +17,18 @@ window.SITE = {
   work: {
     title: "Director of Client Relations",
     org: "STF Consulting",
-    email: "dspengeman@stfconsulting.net",   // saved contact only
-    phone: "+17327087013",              // office / desk (saved contact only)
-    mobile: "+17325006709",             // saved contact only, not shown on the page
     website: "https://www.stfconsulting.net",
     linkedin: "https://www.linkedin.com/in/danspengeman/",
-    address: { street: "68 Forman Street", city: "Fair Haven", state: "NJ", zip: "07704", country: "USA" },
-    logo: "images/stf-logo-white.png",  // white version made for the dark card
-    support: {
-      phone: "+17328721911",
-      email: "support@stfconsulting.net"
-    }
+    logo: "images/stf-logo-white.png"   // white version made for the dark card
+  },
+
+  // ---- Save my contact ----
+  // Phone numbers, emails and the office address are NOT stored here (this file is public).
+  // They live in the Cloudflare Worker and are only sent after a Cloudflare Turnstile
+  // check proves the visitor is a person, not a bot.
+  contact: {
+    api: "https://spengeman.com/linktree/api/contact",
+    turnstileSiteKey: ""   // public "site key" from Cloudflare > Turnstile (safe to share)
   },
 
   // Photo used in the saved contact. Falls back to the profile photo if missing.

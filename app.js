@@ -31,6 +31,8 @@
     gift: '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 4 8 4a2 2 0 0 0 0 4M12 8s1.5-4 4-4a2 2 0 0 1 0 4"/>',
     pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     cake: '<path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0M12 12V8M12 5.5a1.2 1.2 0 0 1-1.2-1.2C10.8 3.4 12 2 12 2s1.2 1.4 1.2 2.3A1.2 1.2 0 0 1 12 5.5z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
     arrow: '<path d="M7 17 17 7M9 7h8v8"/>'
   };
   function icon(name) {
@@ -158,15 +160,12 @@
     card.removeAttribute("href");
     $("workCta").remove();
   }
-  var A = W.address || {};
-  var addrLine = [A.street, A.city, A.state, A.zip].filter(Boolean).join(", ");
 
-  // Phone, email, support and address details live only in the saved contact below.
-  var SP = W.support || {};
-
-  // ---------- Save contact (vCard built from config) ----------
-  // The photo is prepared ahead of time so the download starts instantly on tap.
-  var photoB64 = "";
+  // ---------- Save my contact ----------
+  // Private details come from the Cloudflare Worker only after Turnstile confirms a real person.
+  // Nothing private is stored in this public code.
+  var C = S.contact || {};
+  var photoB64 = "", photoURL = "";
   function loadPhoto(src, fallback) {
     var img = new Image();
     img.onload = function () {
@@ -176,7 +175,9 @@
         var side = Math.min(img.naturalWidth, img.naturalHeight);
         var sx = (img.naturalWidth - side) / 2, sy = (img.naturalHeight - side) / 2;
         c.getContext("2d").drawImage(img, sx, sy, side, side, 0, 0, size, size);
-        photoB64 = c.toDataURL("image/jpeg", 0.85).split(",")[1] || "";
+        photoURL = c.toDataURL("image/jpeg", 0.85);
+        photoB64 = photoURL.split(",")[1] || "";
+        $("sheetPhoto").src = photoURL;
       } catch (e) {}
     };
     img.onerror = function () { if (fallback) loadPhoto(fallback); };
@@ -192,21 +193,123 @@
     while (rest.length) { out += "\r\n " + rest.slice(0, 74); rest = rest.slice(74); }
     return out;
   }
+  function fmtPhone(p) {
+    var d = String(p).replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+    return d.length === 10 ? "(" + d.slice(0, 3) + ") " + d.slice(3, 6) + "-" + d.slice(6) : p;
+  }
 
-  $("contactBtn").addEventListener("click", function () {
-    buzz(); track("save-contact");
+  var sheet = $("contactSheet"), contact = null, tsWidget = null, tsLoading = false, lastFocus = null;
+  $("sheetTitle").textContent = S.name || "";
+  $("sheetSub").textContent = [W.title, W.org].filter(Boolean).join(" \u00b7 ");
+
+  function showState(which) {
+    $("sheetChecking").hidden = which !== "checking";
+    $("sheetError").hidden = which !== "error";
+    $("sheetRows").hidden = which !== "rows";
+    $("sheetSave").disabled = which !== "rows";
+  }
+  function fail(msg) { $("sheetErrorText").textContent = msg; showState("error"); }
+
+  function openSheet() {
+    lastFocus = document.activeElement;
+    sheet.hidden = false;
+    requestAnimationFrame(function () { sheet.classList.add("open"); });
+    document.body.style.overflow = "hidden";
+    if (contact) { renderRows(); showState("rows"); return; }
+    if (!C.turnstileSiteKey || !C.api) { fail("The contact card isn't set up yet. Please check back soon."); return; }
+    showState("checking");
+    runCheck();
+  }
+  function closeSheet() {
+    sheet.classList.remove("open");
+    document.body.style.overflow = "";
+    setTimeout(function () { sheet.hidden = true; }, 250);
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  Array.prototype.forEach.call(sheet.querySelectorAll("[data-close]"), function (el) { el.addEventListener("click", closeSheet); });
+  addEventListener("keydown", function (e) { if (e.key === "Escape" && !sheet.hidden) closeSheet(); });
+  $("sheetRetry").addEventListener("click", function () { showState("checking"); runCheck(); });
+
+  // Load Cloudflare Turnstile only when someone taps the button
+  function withTurnstile(cb) {
+    if (window.turnstile) return cb();
+    if (tsLoading) { var t = setInterval(function () { if (window.turnstile) { clearInterval(t); cb(); } }, 100); return; }
+    tsLoading = true;
+    var sc = document.createElement("script");
+    sc.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+    sc.async = true;
+    sc.onload = function () { cb(); };
+    sc.onerror = function () { tsLoading = false; fail("Couldn't reach the verification service. Check your connection and try again."); };
+    document.head.appendChild(sc);
+  }
+  function runCheck() {
+    withTurnstile(function () {
+      try {
+        if (tsWidget !== null) { window.turnstile.reset(tsWidget); return; }
+        tsWidget = window.turnstile.render("#turnstileBox", {
+          sitekey: C.turnstileSiteKey,
+          appearance: "interaction-only",   // invisible unless Cloudflare needs a tap
+          theme: document.documentElement.classList.contains("sun") ? "light" : "dark",
+          callback: fetchContact,
+          "error-callback": function () { fail("Verification didn't work. Please try again."); },
+          "expired-callback": function () { if (!contact) runCheck(); }
+        });
+      } catch (e) { fail("Verification didn't load. Please try again."); }
+    });
+  }
+  function fetchContact(token) {
+    fetch(C.api, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token: token })
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function (data) {
+      contact = data || {};
+      renderRows(); showState("rows");
+      track("save-contact/verified");
+    }).catch(function () {
+      fail("Couldn't load the contact details. Please try again.");
+      if (tsWidget !== null) try { window.turnstile.reset(tsWidget); } catch (e) {}
+    });
+  }
+
+  function rowsList() {
+    var c = contact || {}, sp = c.support || {}, ad = c.address || {}, out = [];
+    if (c.mobile) out.push(["phone", "Mobile", fmtPhone(c.mobile)]);
+    if (c.phone) out.push(["phone", "Work", fmtPhone(c.phone)]);
+    if (c.email) out.push(["mail", "Email", c.email]);
+    if (sp.phone) out.push(["phone", "STF Support", fmtPhone(sp.phone)]);
+    if (sp.email) out.push(["mail", "STF Support", sp.email]);
+    var addr = [ad.street, [[ad.city, ad.state].filter(Boolean).join(", "), ad.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+    if (addr) out.push(["pin", "Office", addr]);
+    if (W.website) out.push(["globe", "Website", W.website.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")]);
+    if (W.linkedin) out.push(["linkedin", "LinkedIn", W.linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")]);
+    if (photoB64) out.push(["user", "Photo", "Included"]);
+    return out;
+  }
+  function renderRows() {
+    $("sheetRows").innerHTML = rowsList().map(function (r) {
+      return '<li><span class="row-icon">' + icon(r[0]) + '</span><span class="row-text"><span class="row-label">' +
+        esc(r[1]) + '</span><span class="row-value">' + esc(r[2]) + "</span></span></li>";
+    }).join("");
+  }
+
+  function downloadVcf() {
+    var c = contact || {}, sp = c.support || {}, ad = c.address || {};
     var parts = (S.name || "").split(" ");
     var last = parts.length > 1 ? parts.pop() : "";
     var first = parts.join(" ");
     var L = ["BEGIN:VCARD", "VERSION:3.0", "N:" + vEsc(last) + ";" + vEsc(first) + ";;;", "FN:" + vEsc(S.name)];
     if (W.org) L.push("ORG:" + vEsc(W.org));
     if (W.title) L.push("TITLE:" + vEsc(W.title));
-    if (W.mobile) L.push("TEL;TYPE=CELL,VOICE,pref:" + W.mobile);
-    if (W.phone) L.push("TEL;TYPE=WORK,VOICE:" + W.phone);
-    if (SP.phone) { L.push("item1.TEL:" + SP.phone); L.push("item1.X-ABLabel:STF Support"); }
-    if (W.email) L.push("EMAIL;TYPE=INTERNET,WORK,pref:" + W.email);
-    if (SP.email) { L.push("item2.EMAIL;TYPE=INTERNET:" + SP.email); L.push("item2.X-ABLabel:STF Support"); }
-    if (addrLine) L.push("ADR;TYPE=WORK:;;" + vEsc(A.street || "") + ";" + vEsc(A.city || "") + ";" + vEsc(A.state || "") + ";" + vEsc(A.zip || "") + ";" + vEsc(A.country || ""));
+    if (c.mobile) L.push("TEL;TYPE=CELL,VOICE,pref:" + c.mobile);
+    if (c.phone) L.push("TEL;TYPE=WORK,VOICE:" + c.phone);
+    if (sp.phone) { L.push("item1.TEL:" + sp.phone); L.push("item1.X-ABLabel:STF Support"); }
+    if (c.email) L.push("EMAIL;TYPE=INTERNET,WORK,pref:" + c.email);
+    if (sp.email) { L.push("item2.EMAIL;TYPE=INTERNET:" + sp.email); L.push("item2.X-ABLabel:STF Support"); }
+    if (ad.street || ad.city) L.push("ADR;TYPE=WORK:;;" + vEsc(ad.street || "") + ";" + vEsc(ad.city || "") + ";" + vEsc(ad.state || "") + ";" + vEsc(ad.zip || "") + ";" + vEsc(ad.country || ""));
     if (W.website) L.push("URL;TYPE=WORK:" + W.website);
     if (W.linkedin) { L.push("item3.URL:" + W.linkedin); L.push("item3.X-ABLabel:LinkedIn"); L.push("X-SOCIALPROFILE;TYPE=linkedin:" + W.linkedin); }
     L.push("item4.URL:" + location.href.split("#")[0]); L.push("item4.X-ABLabel:Links page");
@@ -219,6 +322,14 @@
     document.body.appendChild(a);
     a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+
+  $("contactBtn").addEventListener("click", function () { buzz(); track("save-contact"); openSheet(); });
+  $("sheetSave").addEventListener("click", function () {
+    buzz(); track("save-contact/download");
+    downloadVcf();
+    closeSheet();
+    toast("Contact downloaded");
   });
 
 

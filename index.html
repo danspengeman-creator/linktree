@@ -55,7 +55,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=19">
+<link rel="stylesheet" href="style.css?v=20">
 <script>
   // Hide content for the fade-in only when JavaScript runs, and show it anyway if app.js fails.
   document.documentElement.classList.add("js");
@@ -130,10 +130,41 @@
 
 </main>
 
+<div class="sheet-wrap" id="contactSheet" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <img class="sheet-photo" id="sheetPhoto" alt="">
+      <div>
+        <p class="sheet-name" id="sheetTitle"></p>
+        <p class="sheet-sub" id="sheetSub"></p>
+      </div>
+    </div>
+
+    <div class="sheet-state" id="sheetChecking">
+      <div class="spinner" aria-hidden="true"></div>
+      <p>Quick check that you're a person&hellip;</p>
+      <div id="turnstileBox"></div>
+    </div>
+    <div class="sheet-state" id="sheetError" hidden>
+      <p id="sheetErrorText">Something went wrong.</p>
+      <button type="button" class="sheet-btn" id="sheetRetry">Try again</button>
+    </div>
+    <ul class="sheet-rows" id="sheetRows" hidden></ul>
+
+    <div class="sheet-actions">
+      <button type="button" class="sheet-btn ghost" data-close>Cancel</button>
+      <button type="button" class="sheet-btn primary" id="sheetSave" disabled>Add to Contacts</button>
+    </div>
+    <p class="sheet-foot">Protected by Cloudflare Turnstile</p>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="config.js?v=19"></script>
-<script src="app.js?v=19"></script>
+<script src="config.js?v=20"></script>
+<script src="app.js?v=20"></script>
 <script>
   // Faster repeat visits: save the page on the phone so it opens instantly next time
   if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
