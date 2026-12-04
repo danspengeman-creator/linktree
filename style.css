@@ -154,6 +154,7 @@ h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg
 
 /* ---------- Generic link ---------- */
 .links { display: grid; gap: 10px; }
+.links > * { min-width: 0; }
 .link {
   display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 20px;
   background: var(--glass); border: 1px solid var(--stroke);
@@ -269,3 +270,65 @@ h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg
 
 /* Battery saver: everything stops while the tab is in the background */
 .paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; }
+
+/* ---------- Sun Mode toggle ---------- */
+.sun-toggle {
+  position: fixed; z-index: 6; top: max(12px, env(safe-area-inset-top)); right: 12px;
+  display: inline-flex; align-items: center; gap: 6px; height: 36px; padding: 0 12px 0 10px;
+  border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink);
+  background: rgba(20, 24, 38, .55); border: 1px solid var(--stroke);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1);
+}
+.sun-toggle:active { transform: scale(.94); }
+.sun-toggle svg { width: 17px; height: 17px; }
+.sun-toggle .i-moon { display: none; }
+
+/* ---------- Sun Mode: bright, high-contrast theme for direct sunlight ----------
+   Everything below only applies when Sun Mode is switched on. */
+.sun {
+  --bg: #f7f6f2; --ink: #0b0d14; --muted: #2f3442;
+  --glass: #ffffff; --glass-hi: #eef0f5; --stroke: #b9bfcc;
+  color-scheme: light;
+}
+.sun body { background: var(--bg); }
+.sun .aurora { opacity: .18; }
+.sun .grain { display: none; }
+.sun .sun-toggle { background: #0b0d14; color: #fff; border-color: #0b0d14; }
+.sun .sun-toggle .i-sun { display: none; }
+.sun .sun-toggle .i-moon { display: block; }
+
+/* Solid, crisp text instead of gradients */
+.sun h1 { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: var(--ink); }
+.sun h2 { color: #1f2430; font-size: 13px; }
+.sun h2::after { background: #9aa1b4; }
+.sun .avatar { border-color: var(--bg); }
+
+/* Solid cards with strong borders */
+.sun .link, .sun .social, .sun .glass-btn {
+  background: #fff; border: 1.5px solid var(--stroke);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 4px 14px rgba(0, 0, 0, .06);
+}
+.sun .link-label, .sun .social-label { color: var(--ink); font-weight: 700; }
+.sun .link-note, .sun .social-note, .sun .kids-head p { color: var(--muted); font-weight: 500; }
+.sun .link-note { font-size: 15px; white-space: normal; }
+.sun .link-go { background: #e6e9f0; color: var(--ink); }
+.sun .kids-head h3 { color: var(--ink); }
+.sun .kids-head p { font-size: 15px; }
+
+/* Work card keeps STF navy (already high contrast); stronger text and no shimmer */
+.sun .work-card { color: #fff; box-shadow: 0 6px 20px rgba(0, 40, 120, .25); }
+.sun .work-glow { display: none; }
+
+/* Kid tiles: bigger, bolder names with a stronger shadow behind white text */
+.sun .kid { box-shadow: 0 4px 14px rgba(0, 0, 0, .15); }
+.sun .kid-name { font-size: 17px; text-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
+.sun .kid-give, .sun .bday { font-size: 13px; }
+.sun .bday { background: rgba(0, 0, 0, .45); border-color: rgba(255, 255, 255, .6); }
+.sun .bday.today { background: #fff; color: #0b0d14; }
+
+/* Clear focus rings for keyboard and switch control */
+.sun a:focus-visible, .sun button:focus-visible { outline: 3px solid #1d4ed8; outline-offset: 3px; }
+
+.sun .toast { background: #0b0d14; color: #fff; }

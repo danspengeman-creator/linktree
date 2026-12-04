@@ -308,7 +308,7 @@
   // Shrink a handle's text just enough to fit its tile on one line (never below 9.5px)
   function fitNotes() {
     Array.prototype.forEach.call(document.querySelectorAll(".social-note"), function (n) {
-      var size = 11.5;
+      var size = document.documentElement.classList.contains("sun") ? 12.5 : 11.5;
       n.style.fontSize = size + "px";
       while (n.scrollWidth > n.clientWidth + 0.5 && size > 9.5) { size -= 0.25; n.style.fontSize = size + "px"; }
     });
@@ -316,6 +316,25 @@
   fitNotes();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNotes);
   addEventListener("resize", fitNotes);
+
+  // ---------- Sun Mode (bright, high-contrast theme for direct sunlight) ----------
+  var root = document.documentElement, sunBtn = $("sunToggle");
+  var themeMeta = document.querySelector('meta[name="theme-color"]');
+  function setSun(on, save) {
+    root.classList.toggle("sun", on);
+    sunBtn.setAttribute("aria-pressed", String(on));
+    sunBtn.querySelector(".sun-label").textContent = on ? "Dark Mode" : "Sun Mode";
+    sunBtn.setAttribute("aria-label", on ? "Switch back to dark mode" : "Sun Mode: easier to read in bright light");
+    if (themeMeta) themeMeta.setAttribute("content", on ? "#f7f6f2" : "#0b0d14");
+    if (save) { try { localStorage.setItem("sunMode", on ? "1" : "0"); } catch (e) {} }
+    fitNotes();
+  }
+  setSun(root.classList.contains("sun"), false);
+  sunBtn.addEventListener("click", function () {
+    var on = !root.classList.contains("sun");
+    buzz(); track("sun-mode/" + (on ? "on" : "off"));
+    setSun(on, true);
+  });
 
   // ---------- Reveal on scroll ----------
   // Items fade in quickly as they approach the screen; each batch gets a tiny stagger.
