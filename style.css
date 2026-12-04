@@ -388,3 +388,11 @@ h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg
 .sun .sheet-rows li + li { border-top-color: #dde1e8; }
 .sun .sheet-btn.ghost, .sun #sheetRetry { background: #eef0f5; border-color: #c4c9d4; color: #0b0d14; }
 @media (prefers-reduced-motion: reduce) { .sheet, .sheet-backdrop { transition: none; } }
+
+/* Work / Personal picker in the contact sheet */
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 14px; border-radius: 14px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .1); }
+.seg-btn { min-height: 40px; border-radius: 10px; font-weight: 700; font-size: 15px; color: #a6adbf; transition: background .2s ease, color .2s ease; }
+.seg-btn[aria-selected="true"] { background: #fff; color: #10142a; box-shadow: 0 2px 8px rgba(0, 0, 0, .25); }
+.sun .seg { background: #eef0f5; border-color: #c4c9d4; }
+.sun .seg-btn { color: #3b4150; }
+.sun .seg-btn[aria-selected="true"] { background: #0b0d14; color: #fff; }
