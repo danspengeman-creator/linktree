@@ -47,3 +47,10 @@ Free, privacy friendly and cookie free, so no consent banner is needed.
    - `click/save-contact`
 
 Set `goatcounterCode: ""` to switch analytics off.
+
+## Good to know
+
+- **Birthday badges:** each kid's `birthday` in `config.js` is `"MM-DD"`. A badge appears on their tile 30 days before ("Birthday in 20 days") and says "Happy birthday!" on the day, using New Jersey time.
+- **Offline saving (`sw.js`):** phones save the page so repeat visits open instantly. The page always checks for updates first, so edits show up on the next visit. If something ever looks stuck, change `VERSION` in `sw.js` (e.g. `links-v2`) and every phone drops its saved copy.
+- **Not found page (`404.html`):** uses `/linktree/` paths. If you move to a custom domain, change those to `/`.
+- **Icons:** `favicon.*` is the DS monogram for browser tabs; `apple-touch-icon.png` and `icon-*.png` use your photo for home screens.

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page not found | Dan Spengeman</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0d14">
+<link rel="icon" href="/linktree/favicon.ico" sizes="48x48">
+<link rel="icon" href="/linktree/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/linktree/apple-touch-icon.png">
+<style>
+  :root { --bg: #0b0d14; --ink: #f3f4f8; --muted: #9aa1b4; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
+  body {
+    font: 16px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; -webkit-font-smoothing: antialiased;
+    display: grid; place-items: center; padding: 24px 16px; overflow: hidden; text-align: center;
+  }
+  .glow { position: fixed; border-radius: 50%; pointer-events: none; opacity: .7; animation: drift 16s ease-in-out infinite alternate; }
+  .g1 { width: 110vw; height: 110vw; max-width: 720px; max-height: 720px; top: -30%; left: -35%; background: radial-gradient(closest-side, #4f7cff, transparent); }
+  .g2 { width: 90vw; height: 90vw; max-width: 620px; max-height: 620px; bottom: -30%; right: -35%; background: radial-gradient(closest-side, #b14dff, transparent); animation-duration: 20s; }
+  @keyframes drift { to { transform: translate(10vw, 8vh) scale(1.1); } }
+  main { position: relative; max-width: 360px; }
+  .ring {
+    width: 96px; height: 96px; margin: 0 auto 20px; border-radius: 50%; padding: 4px;
+    background: conic-gradient(#4f7cff, #b14dff, #ff4d8d, #ff7a45, #4f7cff);
+  }
+  .ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 4px solid var(--bg); display: block; background: #151a2b; }
+  .code { margin: 0; font-weight: 800; font-size: 13px; letter-spacing: .2em; color: var(--muted); }
+  h1 { margin: 6px 0 10px; font-size: 30px; line-height: 1.1; letter-spacing: -.02em; }
+  p { margin: 0 0 24px; color: var(--muted); }
+  a.btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 24px;
+    border-radius: 999px; font-weight: 700; color: #fff; text-decoration: none;
+    background: linear-gradient(135deg, #4f7cff, #b14dff); box-shadow: 0 8px 24px rgba(120, 90, 255, .45);
+  }
+  a.btn:active { transform: scale(.96); }
+  @media (prefers-reduced-motion: reduce) { .glow { animation: none; } }
+</style>
+</head>
+<body>
+  <span class="glow g1" aria-hidden="true"></span>
+  <span class="glow g2" aria-hidden="true"></span>
+  <main>
+    <div class="ring"><img src="/linktree/images/avatar.jpg" alt=""></div>
+    <p class="code">404</p>
+    <h1>This link took a wrong turn</h1>
+    <p>The page you're looking for isn't here. All of Dan's links are one tap away.</p>
+    <a class="btn" href="/linktree/">Go to Dan's links</a>
+  </main>
+</body>
+</html>

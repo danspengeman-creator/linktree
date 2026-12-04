@@ -30,6 +30,7 @@
     copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
     gift: '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 4 8 4a2 2 0 0 0 0 4M12 8s1.5-4 4-4a2 2 0 0 1 0 4"/>',
     pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    cake: '<path d="M4 21h16M5 21v-7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7M5 16c1.5 1 3 1 4.5 0s3-1 4.5 0 3 1 4.5 0M12 12V8M12 5.5a1.2 1.2 0 0 1-1.2-1.2C10.8 3.4 12 2 12 2s1.2 1.4 1.2 2.3A1.2 1.2 0 0 1 12 5.5z"/>',
     arrow: '<path d="M7 17 17 7M9 7h8v8"/>'
   };
   function icon(name) {
@@ -242,11 +243,33 @@
 
   // ---------- Kid tiles ----------
   var kidsEl = $("kids");
+
+  // Birthday countdown, based on today's date in New Jersey
+  function njToday() {
+    try {
+      var p = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(new Date());
+      var o = {}; p.forEach(function (x) { o[x.type] = +x.value; });
+      return new Date(o.year, o.month - 1, o.day);
+    } catch (e) { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  }
+  function daysUntil(mmdd) {
+    var m = /^(\d{1,2})-(\d{1,2})$/.exec(mmdd || ""); if (!m) return null;
+    var t = njToday(), next = new Date(t.getFullYear(), +m[1] - 1, +m[2]);
+    if (next < t) next = new Date(t.getFullYear() + 1, +m[1] - 1, +m[2]);
+    return Math.round((next - t) / 86400000);
+  }
+  function badge(days) {
+    if (days === null || days > 30) return "";
+    var top = days === 0 ? "Happy" : "Birthday";
+    var bottom = days === 0 ? "birthday!" : days === 1 ? "tomorrow" : "in " + days + " days";
+    return '<span class="bday' + (days === 0 ? " today" : "") + '"><span class="bday-top">' + icon("cake") + top + "</span><span>" + bottom + "</span></span>";
+  }
   (S.kids || []).forEach(function (k) {
     if (!k || !k.url) return;
     var id = slug(k.name);
     var tile = document.createElement("div");
-    tile.className = "kid reveal";
+    var bdays = daysUntil(k.birthday);
+    tile.className = "kid reveal" + (bdays !== null && bdays <= 30 ? " has-bday" : "") + (bdays === 0 ? " is-bday" : "");
     tile.style.setProperty("--c1", k.color || "#4f7cff");
     tile.style.setProperty("--c2", k.color2 || k.color || "#b14dff");
     var face = "<span>" + esc(k.name.charAt(0)) + "</span>" +
@@ -256,6 +279,7 @@
         '<span class="kid-face">' + face + "</span>" +
         '<span class="kid-name">' + esc(k.name) + "</span>" +
         '<span class="kid-give">' + icon("gift") + "Give</span>" +
+        badge(bdays) +
       "</a>" +
       '<button class="kid-copy" type="button" aria-label="Copy ' + esc(k.name) + "'s gift link\">" + icon("copy") + "</button>";
     tile.querySelector(".kid-main").addEventListener("click", function () { buzz(); track("kids/" + id + "/give"); });
