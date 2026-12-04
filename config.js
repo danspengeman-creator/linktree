@@ -17,10 +17,9 @@ window.SITE = {
   work: {
     title: "Director of Client Relations",
     org: "STF Consulting",
-    email: "dspengeman@stfconsulting.net",
-    phone: "+17327087013",              // office / desk (shown as the Call button)
+    email: "dspengeman@stfconsulting.net",   // saved contact only
+    phone: "+17327087013",              // office / desk (saved contact only)
     mobile: "+17325006709",             // saved contact only, not shown on the page
-    personalEmail: "danspengeman@gmail.com", // saved contact only, not shown on the page
     website: "https://www.stfconsulting.net",
     linkedin: "https://www.linkedin.com/in/danspengeman/",
     address: { street: "68 Forman Street", city: "Fair Haven", state: "NJ", zip: "07704", country: "USA" },

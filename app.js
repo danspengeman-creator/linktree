@@ -157,44 +157,11 @@
     card.removeAttribute("href");
     $("workCta").remove();
   }
-  function fmtPhone(p) {
-    var d = String(p).replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
-    return d.length === 10 ? d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6) : p;
-  }
   var A = W.address || {};
   var addrLine = [A.street, A.city, A.state, A.zip].filter(Boolean).join(", ");
 
-  // Quick action tiles: Email, Call, LinkedIn, Directions
-  var wq = $("workQuick");
-  function quick(href, ic, label, ev) {
-    var a = document.createElement("a");
-    a.className = "quick-btn";
-    a.href = href;
-    if (/^https?:/.test(href)) { a.target = "_blank"; a.rel = "noopener"; }
-    a.innerHTML = '<span class="quick-icon">' + icon(ic) + "</span><span>" + esc(label) + "</span>";
-    a.addEventListener("click", function () { buzz(); track("work/" + ev); });
-    wq.appendChild(a);
-  }
-  if (W.email) quick("mailto:" + W.email, "mail", "Email", "email");
-  if (W.phone) quick("tel:" + W.phone, "phone", "Call", "call");
-  if (W.linkedin) quick(W.linkedin, "linkedin", "LinkedIn", "linkedin");
-  if (addrLine) quick("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent((W.org ? W.org + ", " : "") + addrLine), "pin", "Directions", "directions");
-  if (!wq.children.length) wq.remove();
-
-  // IT support card
+  // Phone, email, support and address details live only in the saved contact below.
   var SP = W.support || {};
-  var sa = $("supportActions");
-  function supportBtn(href, ic, label, ev) {
-    var a = document.createElement("a");
-    a.className = "support-btn";
-    a.href = href;
-    a.innerHTML = icon(ic) + "<span>" + esc(label) + "</span>";
-    a.addEventListener("click", function () { buzz(); track("support/" + ev); });
-    sa.appendChild(a);
-  }
-  if (SP.phone) supportBtn("tel:" + SP.phone, "phone", "Call " + fmtPhone(SP.phone), "call");
-  if (SP.email) supportBtn("mailto:" + SP.email + "?subject=" + encodeURIComponent("Support request"), "mail", "Email support", "email");
-  if (!sa.children.length) $("support").remove();
 
   // ---------- Save contact (vCard built from config) ----------
   // The photo is prepared ahead of time so the download starts instantly on tap.
@@ -237,7 +204,6 @@
     if (W.phone) L.push("TEL;TYPE=WORK,VOICE:" + W.phone);
     if (SP.phone) { L.push("item1.TEL:" + SP.phone); L.push("item1.X-ABLabel:STF Support"); }
     if (W.email) L.push("EMAIL;TYPE=INTERNET,WORK,pref:" + W.email);
-    if (W.personalEmail) L.push("EMAIL;TYPE=INTERNET,HOME:" + W.personalEmail);
     if (SP.email) { L.push("item2.EMAIL;TYPE=INTERNET:" + SP.email); L.push("item2.X-ABLabel:STF Support"); }
     if (addrLine) L.push("ADR;TYPE=WORK:;;" + vEsc(A.street || "") + ";" + vEsc(A.city || "") + ";" + vEsc(A.state || "") + ";" + vEsc(A.zip || "") + ";" + vEsc(A.country || ""));
     if (W.website) L.push("URL;TYPE=WORK:" + W.website);
