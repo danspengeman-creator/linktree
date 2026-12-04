@@ -299,6 +299,9 @@
       var pc = (contact && contact.personal) || {};
       if (pc.mobile) out.push(["phone", "Mobile", fmtPhone(pc.mobile)]);
       if (pc.email) out.push(["mail", "Email", pc.email]);
+      var ha = pc.address || {};
+      var home = [ha.street, [[ha.city, ha.state].filter(Boolean).join(", "), ha.zip].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+      if (home) out.push(["pin", "Home", home]);
       if (social("Instagram")) out.push(["instagram", "Instagram", socialLink("Instagram").note || clean(social("Instagram"))]);
       if (social("Facebook")) out.push(["facebook", "Facebook", clean(social("Facebook"))]);
       if (photoB64) out.push(["user", "Photo", "Included"]);
@@ -333,6 +336,8 @@
       var pc = (contact && contact.personal) || {};
       if (pc.mobile) L.push("TEL;TYPE=CELL,VOICE,pref:" + pc.mobile);
       if (pc.email) L.push("EMAIL;TYPE=INTERNET,HOME,pref:" + pc.email);
+      var pa = pc.address || {};
+      if (pa.street || pa.city) L.push("ADR;TYPE=HOME:;;" + vEsc(pa.street || "") + ";" + vEsc(pa.city || "") + ";" + vEsc(pa.state || "") + ";" + vEsc(pa.zip || "") + ";" + vEsc(pa.country || ""));
       var ig = social("Instagram"), fb = social("Facebook");
       if (ig) { L.push("item1.URL:" + ig); L.push("item1.X-ABLabel:Instagram"); L.push("X-SOCIALPROFILE;TYPE=instagram:" + ig); }
       if (fb) { L.push("item2.URL:" + fb); L.push("item2.X-ABLabel:Facebook"); L.push("X-SOCIALPROFILE;TYPE=facebook:" + fb); }
