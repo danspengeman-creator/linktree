@@ -6,7 +6,7 @@
 
 window.SITE = {
   name: "Dan Spengeman",
-  tagline: "Client relations by day. Cars, tech and family the rest of the time.",
+  tagline: "",   // optional line under your name; leave "" to hide it
 
   // ---- Analytics (GoatCounter: free, no cookies, no banner needed) ----
   // 1. Sign up at https://www.goatcounter.com and pick a code, e.g. "danspengeman"
