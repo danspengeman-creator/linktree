@@ -322,22 +322,32 @@
     if (photoB64) out.push(["user", "Photo", "Included"]);
     return out;
   }
-  // Cross-fade the details when switching cards: slide out, swap, slide in from the other side
-  var swapTimer;
+  // Switching cards: the details fade and slide out, the list smoothly grows or shrinks
+  // to the new card's size, then the new details fade and slide in.
+  var swapTimer, settleTimer;
   function swapRows() {
     var rows = $("sheetRows"), sub = $("sheetSub");
-    var dir = kind === "personal" ? 1 : -1;
-    clearTimeout(swapTimer);
-    rows.style.setProperty("--dir", dir);
+    var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    clearTimeout(swapTimer); clearTimeout(settleTimer);
+    if (reduce || rows.hidden) { setSub(); if (contact) renderRows(); return; }
+    rows.style.setProperty("--dir", kind === "personal" ? 1 : -1);
+    var startH = rows.offsetHeight;
+    rows.style.height = startH + "px";
     rows.classList.add("swap-out"); sub.classList.add("swap-out");
     swapTimer = setTimeout(function () {
       setSub();
       if (contact) renderRows();
+      // Measure the new list, then animate the height from old to new
+      rows.style.height = "auto";
+      var endH = rows.offsetHeight;
+      rows.style.height = startH + "px";
       rows.classList.remove("swap-out"); sub.classList.remove("swap-out");
       rows.classList.add("swap-in"); sub.classList.add("swap-in");
       void rows.offsetWidth;
+      rows.style.height = endH + "px";
       rows.classList.remove("swap-in"); sub.classList.remove("swap-in");
-    }, 140);
+      settleTimer = setTimeout(function () { rows.style.height = ""; }, 620);
+    }, 260);
   }
   function renderRows() {
     $("sheetRows").innerHTML = rowsList().map(function (r) {
