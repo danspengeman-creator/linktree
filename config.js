@@ -17,12 +17,22 @@ window.SITE = {
   work: {
     title: "Director of Client Relations",
     org: "STF Consulting",
-    email: "",     // e.g. "dan@yourcompany.com"
-    phone: "",     // e.g. "+17325551234"  (digits only, with country code)
+    email: "dspengeman@stfconsulting.net",
+    phone: "+17327087013",              // office / desk (shown as the Call button)
+    mobile: "+17325006709",             // saved contact only, not shown on the page
+    personalEmail: "danspengeman@gmail.com", // saved contact only, not shown on the page
     website: "https://www.stfconsulting.net",
-    linkedin: "",  // e.g. "https://www.linkedin.com/in/yourname"
-    logo: "images/stf-logo-white.png"   // white version made for the dark card
+    linkedin: "https://www.linkedin.com/in/danspengeman/",
+    address: { street: "68 Forman Street", city: "Fair Haven", state: "NJ", zip: "07704", country: "USA" },
+    logo: "images/stf-logo-white.png",  // white version made for the dark card
+    support: {
+      phone: "+17328721911",
+      email: "support@stfconsulting.net"
+    }
   },
+
+  // Photo used in the saved contact. Falls back to the profile photo if missing.
+  contactPhoto: "images/dans.jpg",
 
   // ---- Family ----
   familyLinks: [

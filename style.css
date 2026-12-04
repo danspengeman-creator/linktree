@@ -141,7 +141,46 @@ h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg
   background: #fff; color: #0a2550;
 }
 .work-cta svg { width: 16px; height: 16px; stroke-width: 2.2; }
-.work-actions { display: flex; gap: 8px; margin-top: 10px; }
+/* Quick action tiles under the work card */
+.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 10px; }
+.quick-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  min-height: 76px; padding: 10px 4px; border-radius: 18px; font-size: 13px; font-weight: 600;
+  background: var(--glass); border: 1px solid var(--stroke);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), background .2s ease;
+}
+.quick-btn:active { transform: scale(.94); }
+.quick-icon {
+  width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(150deg, #2f8ae6, #0d3f86); box-shadow: 0 4px 14px rgba(20, 110, 230, .4);
+}
+.quick-icon svg { width: 18px; height: 18px; }
+.glass-btn.save { width: 100%; margin-top: 8px; }
+
+/* IT support card */
+.support {
+  margin-top: 10px; padding: 16px; border-radius: 22px;
+  background: linear-gradient(150deg, rgba(52, 211, 153, .16), rgba(16, 185, 129, .06));
+  border: 1px solid rgba(52, 211, 153, .3);
+}
+.support-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.support-icon {
+  width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; flex: none; color: #fff;
+  background: linear-gradient(150deg, #34d399, #059669); box-shadow: 0 6px 18px rgba(16, 185, 129, .35);
+}
+.support-title { margin: 0; font-weight: 700; }
+.support-sub { margin: 0; color: var(--muted); font-size: 13.5px; }
+.support-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.support-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 46px; padding: 0 8px; border-radius: 14px; font-size: 14px; font-weight: 600; white-space: nowrap;
+  background: rgba(255, 255, 255, .08); border: 1px solid rgba(255, 255, 255, .12);
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1);
+}
+.support-btn:first-child { background: #fff; color: #064e3b; border-color: #fff; }
+.support-btn svg { width: 17px; height: 17px; }
+.support-btn:active { transform: scale(.96); }
 .glass-btn {
   flex: 1; font: inherit; color: inherit; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: 48px; border-radius: 16px; font-weight: 600; font-size: 15px;

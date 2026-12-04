@@ -29,6 +29,7 @@
     linkedin: '<rect x="3.5" y="3.5" width="17" height="17" rx="3"/><path d="M8 10.5V16M8 7.8v.1M11.5 16v-5.5M11.5 13c0-1.6 1-2.6 2.3-2.6s2.2.9 2.2 2.6V16"/>',
     copy: '<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
     gift: '<rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 4 8 4a2 2 0 0 0 0 4M12 8s1.5-4 4-4a2 2 0 0 1 0 4"/>',
+    pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     arrow: '<path d="M7 17 17 7M9 7h8v8"/>'
   };
   function icon(name) {
@@ -156,41 +157,101 @@
     card.removeAttribute("href");
     $("workCta").remove();
   }
-  var wa = $("workActions");
-  function workBtn(href, ic, label, ev) {
+  function fmtPhone(p) {
+    var d = String(p).replace(/\D/g, "").replace(/^1(?=\d{10}$)/, "");
+    return d.length === 10 ? d.slice(0, 3) + "-" + d.slice(3, 6) + "-" + d.slice(6) : p;
+  }
+  var A = W.address || {};
+  var addrLine = [A.street, A.city, A.state, A.zip].filter(Boolean).join(", ");
+
+  // Quick action tiles: Email, Call, LinkedIn, Directions
+  var wq = $("workQuick");
+  function quick(href, ic, label, ev) {
     var a = document.createElement("a");
-    a.className = "glass-btn";
+    a.className = "quick-btn";
     a.href = href;
     if (/^https?:/.test(href)) { a.target = "_blank"; a.rel = "noopener"; }
-    a.innerHTML = icon(ic) + "<span>" + esc(label) + "</span>";
+    a.innerHTML = '<span class="quick-icon">' + icon(ic) + "</span><span>" + esc(label) + "</span>";
     a.addEventListener("click", function () { buzz(); track("work/" + ev); });
-    wa.appendChild(a);
+    wq.appendChild(a);
   }
-  if (W.email) workBtn("mailto:" + W.email, "mail", "Email", "email");
-  if (W.phone) workBtn("tel:" + W.phone, "phone", "Call", "call");
-  if (W.linkedin) workBtn(W.linkedin, "linkedin", "LinkedIn", "linkedin");
+  if (W.email) quick("mailto:" + W.email, "mail", "Email", "email");
+  if (W.phone) quick("tel:" + W.phone, "phone", "Call", "call");
+  if (W.linkedin) quick(W.linkedin, "linkedin", "LinkedIn", "linkedin");
+  if (addrLine) quick("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent((W.org ? W.org + ", " : "") + addrLine), "pin", "Directions", "directions");
+  if (!wq.children.length) wq.remove();
+
+  // IT support card
+  var SP = W.support || {};
+  var sa = $("supportActions");
+  function supportBtn(href, ic, label, ev) {
+    var a = document.createElement("a");
+    a.className = "support-btn";
+    a.href = href;
+    a.innerHTML = icon(ic) + "<span>" + esc(label) + "</span>";
+    a.addEventListener("click", function () { buzz(); track("support/" + ev); });
+    sa.appendChild(a);
+  }
+  if (SP.phone) supportBtn("tel:" + SP.phone, "phone", "Call " + fmtPhone(SP.phone), "call");
+  if (SP.email) supportBtn("mailto:" + SP.email + "?subject=" + encodeURIComponent("Support request"), "mail", "Email support", "email");
+  if (!sa.children.length) $("support").remove();
 
   // ---------- Save contact (vCard built from config) ----------
+  // The photo is prepared ahead of time so the download starts instantly on tap.
+  var photoB64 = "";
+  function loadPhoto(src, fallback) {
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var size = 320, c = document.createElement("canvas");
+        c.width = c.height = size;
+        var side = Math.min(img.naturalWidth, img.naturalHeight);
+        var sx = (img.naturalWidth - side) / 2, sy = (img.naturalHeight - side) / 2;
+        c.getContext("2d").drawImage(img, sx, sy, side, side, 0, 0, size, size);
+        photoB64 = c.toDataURL("image/jpeg", 0.85).split(",")[1] || "";
+      } catch (e) {}
+    };
+    img.onerror = function () { if (fallback) loadPhoto(fallback); };
+    img.src = src;
+  }
+  var warm = function () { loadPhoto(S.contactPhoto || "images/avatar.jpg", "images/avatar.jpg"); };
+  if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1500);
+
+  function vEsc(v) { return String(v).replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/;/g, "\;"); }
+  function fold(line) {  // vCard lines must wrap at 75 characters
+    if (line.length <= 75) return line;
+    var out = line.slice(0, 75), rest = line.slice(75);
+    while (rest.length) { out += "\r\n " + rest.slice(0, 74); rest = rest.slice(74); }
+    return out;
+  }
+
   $("contactBtn").addEventListener("click", function () {
     buzz(); track("save-contact");
     var parts = (S.name || "").split(" ");
     var last = parts.length > 1 ? parts.pop() : "";
     var first = parts.join(" ");
-    var lines = ["BEGIN:VCARD", "VERSION:3.0", "N:" + last + ";" + first + ";;;", "FN:" + S.name];
-    if (W.org) lines.push("ORG:" + W.org);
-    if (W.title) lines.push("TITLE:" + W.title);
-    if (W.email) lines.push("EMAIL;TYPE=WORK:" + W.email);
-    if (W.phone) lines.push("TEL;TYPE=WORK,VOICE:" + W.phone);
-    if (W.website) lines.push("URL:" + W.website);
-    lines.push("URL:" + location.href.split("#")[0]);
-    lines.push("END:VCARD");
-    var blob = new Blob([lines.join("\r\n")], { type: "text/vcard" });
+    var L = ["BEGIN:VCARD", "VERSION:3.0", "N:" + vEsc(last) + ";" + vEsc(first) + ";;;", "FN:" + vEsc(S.name)];
+    if (W.org) L.push("ORG:" + vEsc(W.org));
+    if (W.title) L.push("TITLE:" + vEsc(W.title));
+    if (W.mobile) L.push("TEL;TYPE=CELL,VOICE,pref:" + W.mobile);
+    if (W.phone) L.push("TEL;TYPE=WORK,VOICE:" + W.phone);
+    if (SP.phone) { L.push("item1.TEL:" + SP.phone); L.push("item1.X-ABLabel:STF Support"); }
+    if (W.email) L.push("EMAIL;TYPE=INTERNET,WORK,pref:" + W.email);
+    if (W.personalEmail) L.push("EMAIL;TYPE=INTERNET,HOME:" + W.personalEmail);
+    if (SP.email) { L.push("item2.EMAIL;TYPE=INTERNET:" + SP.email); L.push("item2.X-ABLabel:STF Support"); }
+    if (addrLine) L.push("ADR;TYPE=WORK:;;" + vEsc(A.street || "") + ";" + vEsc(A.city || "") + ";" + vEsc(A.state || "") + ";" + vEsc(A.zip || "") + ";" + vEsc(A.country || ""));
+    if (W.website) L.push("URL;TYPE=WORK:" + W.website);
+    if (W.linkedin) { L.push("item3.URL:" + W.linkedin); L.push("item3.X-ABLabel:LinkedIn"); L.push("X-SOCIALPROFILE;TYPE=linkedin:" + W.linkedin); }
+    L.push("item4.URL:" + location.href.split("#")[0]); L.push("item4.X-ABLabel:Links page");
+    if (photoB64) L.push("PHOTO;ENCODING=b;TYPE=JPEG:" + photoB64);
+    L.push("END:VCARD");
+    var blob = new Blob([L.map(fold).join("\r\n") + "\r\n"], { type: "text/vcard;charset=utf-8" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = (S.name || "contact") + ".vcf";
     document.body.appendChild(a);
     a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
   });
 
 

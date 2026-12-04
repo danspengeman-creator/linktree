@@ -13,6 +13,7 @@ Upload these into the `images` folder with these exact names (all lowercase). An
 | File | What it is | Tips |
 |---|---|---|
 | `images/avatar.jpg` | Dan's profile photo | Square, about 600 x 600 |
+| `images/dans.jpg` | Photo saved with the contact card | Square works best; falls back to avatar.jpg |
 | `images/stf-logo.png` | STF Consulting logo (original) | Wide logo, transparent background |
 | `images/stf-logo-white.png` | White version used on the dark work card | Made from the original |
 | `images/michelle-logo.png` | Michelle Amy Photography logo | Square-ish, transparent background |
