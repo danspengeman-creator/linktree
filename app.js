@@ -165,8 +165,9 @@
   // Private details come from the Cloudflare Worker only after Turnstile confirms a real person.
   // Nothing private is stored in this public code.
   var C = S.contact || {};
-  var photoB64 = "", photoURL = "";
-  function loadPhoto(src, fallback) {
+  // One photo per card; both are prepared ahead of time so switching and downloading are instant
+  var photos = { work: "", personal: "" };
+  function loadPhoto(which, src, fallback) {
     var img = new Image();
     img.onload = function () {
       try {
@@ -175,15 +176,19 @@
         var side = Math.min(img.naturalWidth, img.naturalHeight);
         var sx = (img.naturalWidth - side) / 2, sy = (img.naturalHeight - side) / 2;
         c.getContext("2d").drawImage(img, sx, sy, side, side, 0, 0, size, size);
-        photoURL = c.toDataURL("image/jpeg", 0.85);
-        photoB64 = photoURL.split(",")[1] || "";
-        $("sheetPhoto").src = photoURL;
+        var url = c.toDataURL("image/jpeg", 0.85);
+        photos[which] = url.split(",")[1] || "";
+        $(which === "work" ? "sheetPhotoWork" : "sheetPhotoPersonal").src = url;
       } catch (e) {}
     };
-    img.onerror = function () { if (fallback) loadPhoto(fallback); };
+    img.onerror = function () { if (fallback) loadPhoto(which, fallback); };
     img.src = src;
   }
-  var warm = function () { loadPhoto(S.contactPhoto || "images/avatar.jpg", "images/avatar.jpg"); };
+  function photoFor(k) { return photos[k] || photos.work || ""; }
+  var warm = function () {
+    loadPhoto("work", S.contactPhoto || "images/avatar.jpg", "images/avatar.jpg");
+    loadPhoto("personal", S.contactPhotoPersonal || S.contactPhoto || "images/avatar.jpg", S.contactPhoto || "images/avatar.jpg");
+  };
   if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1500);
 
   function vEsc(v) { return String(v).replace(/\\/g, "\\\\").replace(/,/g, "\\,").replace(/;/g, "\;"); }
@@ -216,6 +221,8 @@
         x.setAttribute("aria-selected", String(x === b));
       });
       buzz(); track("save-contact/pick-" + kind);
+      $("sheetPhotoWork").classList.toggle("on", kind === "work");
+      $("sheetPhotoPersonal").classList.toggle("on", kind === "personal");
       swapRows();
     });
   });
@@ -307,7 +314,7 @@
       if (home) out.push(["pin", "Home", home]);
       if (social("Instagram")) out.push(["instagram", "Instagram", socialLink("Instagram").note || clean(social("Instagram"))]);
       if (social("Facebook")) out.push(["facebook", "Facebook", clean(social("Facebook"))]);
-      if (photoB64) out.push(["user", "Photo", "Included"]);
+      if (photoFor("personal")) out.push(["user", "Photo", "Included"]);
       return out;
     }
     var c = (contact && contact.work) || {}, sp = c.support || {}, ad = c.address || {};
@@ -319,7 +326,7 @@
     if (addr) out.push(["pin", "Office", addr]);
     if (W.website) out.push(["globe", "Website", clean(W.website)]);
     if (W.linkedin) out.push(["linkedin", "LinkedIn", clean(W.linkedin)]);
-    if (photoB64) out.push(["user", "Photo", "Included"]);
+    if (photoFor("work")) out.push(["user", "Photo", "Included"]);
     return out;
   }
   // Switching cards: the details fade and slide out, the list smoothly grows or shrinks
@@ -383,7 +390,8 @@
       if (W.linkedin) { L.push("item3.URL:" + W.linkedin); L.push("item3.X-ABLabel:LinkedIn"); L.push("X-SOCIALPROFILE;TYPE=linkedin:" + W.linkedin); }
     }
     L.push("item4.URL:" + location.href.split("#")[0]); L.push("item4.X-ABLabel:Links page");
-    if (photoB64) L.push("PHOTO;ENCODING=b;TYPE=JPEG:" + photoB64);
+    var pb = photoFor(kind);
+    if (pb) L.push("PHOTO;ENCODING=b;TYPE=JPEG:" + pb);
     L.push("END:VCARD");
     var blob = new Blob([L.map(fold).join("\r\n") + "\r\n"], { type: "text/vcard;charset=utf-8" });
     var a = document.createElement("a");

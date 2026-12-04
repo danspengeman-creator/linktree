@@ -31,8 +31,9 @@ window.SITE = {
     turnstileSiteKey: "0x4AAAAAAGgQBN820t5r5AYq"   // public "site key" from Cloudflare > Turnstile (safe to share)
   },
 
-  // Photo used in the saved contact. Falls back to the profile photo if missing.
+  // Photos used in the saved contact (Work and Personal cards). Fall back to the profile photo if missing.
   contactPhoto: "images/dans.jpg",
+  contactPhotoPersonal: "images/me_personal.jpg",
 
   // ---- Family ----
   familyLinks: [
