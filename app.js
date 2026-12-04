@@ -300,10 +300,22 @@
     a.innerHTML =
       '<span class="social-icon">' + icon(l.icon) + "</span>" +
       '<span class="social-label">' + esc(l.label) + "</span>" +
-      (l.note ? '<span class="social-note">' + esc(l.note).replace(/([a-z])(?=[A-Z])|(-)/g, "$1$2<wbr>") + "</span>" : "");
+      (l.note ? '<span class="social-note">' + esc(l.note) + "</span>" : "");
     a.addEventListener("click", function () { buzz(); track("me/" + slug(l.label)); });
     me.appendChild(a);
   });
+
+  // Shrink a handle's text just enough to fit its tile on one line (never below 9.5px)
+  function fitNotes() {
+    Array.prototype.forEach.call(document.querySelectorAll(".social-note"), function (n) {
+      var size = 11.5;
+      n.style.fontSize = size + "px";
+      while (n.scrollWidth > n.clientWidth + 0.5 && size > 9.5) { size -= 0.25; n.style.fontSize = size + "px"; }
+    });
+  }
+  fitNotes();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNotes);
+  addEventListener("resize", fitNotes);
 
   // ---------- Reveal on scroll ----------
   // Items fade in quickly as they approach the screen; each batch gets a tiny stagger.
